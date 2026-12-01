@@ -1,0 +1,1714 @@
+<!doctype html>
+<!--
+  计算机建模 · 期末复习视频
+  One page, no build step. Upload this folder (index.html + videos/) to any web server.
+
+  To add a finished video:
+  1. Copy the .mp4 into videos/ with a plain English name, e.g. videos/03-simplex.mp4
+  2. Add a thumbnail next to it with the same name (.jpg)
+  3. Fill in file / poster / duration for that entry in VIDEOS below.
+     Entries without a file are shown as "制作中 · coming soon".
+  4. Study notes: one <article class="notes" data-notes="ID"> per video, inside the
+     notes card. Math is written as $...$ (inline) or $$...$$ (display) and rendered
+     by the local KaTeX copy in katex/ (no internet needed).
+-->
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>计算机建模 · 期末复习视频</title>
+  <meta name="description" content="计算机建模 final exam review videos: KKT, linear programming, simplex, max flow, 0-1 integer programming.">
+  <meta name="theme-color" content="#F6F3EB">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231E2A44'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23E07A1F'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="katex/katex.min.css">
+  <style>
+    :root {
+      --bg: #F6F3EB;
+      --bar: #FBF9F4;
+      --card: #FFFFFF;
+      --ink: #1E2A44;
+      --muted: #6B7385;
+      --faint: #9198A6;
+      --line: #DDD6C6;
+      --line-soft: #E6E0D2;
+      --chip: #ECE7DA;
+      --blue: #2F5DA8;
+      --blue-soft: #DCE6F6;
+      --orange: #E07A1F;
+      --orange-soft: #FFF1E3;
+      --shadow: 0 6px 22px rgba(40, 40, 60, 0.07);
+      --radius: 16px;
+      --font: "Segoe UI", system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      font-family: var(--font);
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--ink);
+    }
+    h1, h2, h3, p { margin: 0; }
+    a { color: var(--blue); }
+    .wrap { width: 100%; max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    .en { color: var(--muted); font-weight: 400; }
+
+    /* ---------- top bar ---------- */
+    .bar { background: var(--bar); border-bottom: 1px solid var(--line); }
+    .bar .wrap { display: flex; align-items: center; gap: 12px; height: 60px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; }
+    .brand-mark {
+      display: grid; place-items: center;
+      width: 30px; height: 30px; border-radius: 8px; background: var(--ink);
+    }
+    .brand-mark::after {
+      content: ""; margin-left: 3px;
+      border-left: 10px solid var(--orange);
+      border-top: 6.5px solid transparent;
+      border-bottom: 6.5px solid transparent;
+    }
+    .bar-count { margin-left: auto; font-size: 14px; color: var(--muted); }
+    .bar-count b { color: var(--ink); }
+
+    /* ---------- intro ---------- */
+    .intro { padding: 44px 0 28px; }
+    .kicker { font-weight: 700; color: var(--orange); font-size: 15px; }
+    .kicker .en { font-size: 14px; margin-left: 4px; }
+    .title {
+      margin-top: 6px;
+      font-size: clamp(32px, 5.5vw, 52px);
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .subtitle { margin-top: 6px; font-size: 18px; }
+    .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 20px; }
+    .step {
+      padding: 4px 14px; border-radius: 999px;
+      background: var(--chip); color: var(--ink);
+      font-weight: 700; font-size: 14px;
+    }
+    .step .en { font-size: 13px; margin-left: 2px; }
+    .arrow { color: var(--faint); }
+
+    /* ---------- player + playlist ---------- */
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 340px;
+      gap: 24px;
+      align-items: start;
+      padding-bottom: 56px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .player video {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #E9E4D8;
+    }
+    .now { padding: 18px 22px 20px; display: grid; gap: 6px; }
+    .now-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+    .now-num { color: var(--orange); font-weight: 800; font-size: 15px; }
+    .now-title { font-size: 24px; font-weight: 800; line-height: 1.3; }
+    .now-en { font-size: 15px; }
+    .now-desc { margin-top: 6px; }
+    .now-desc-en { font-size: 14px; }
+    .now-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 14px; border-radius: 10px;
+      font: inherit; font-size: 14px; font-weight: 600;
+      text-decoration: none; cursor: pointer;
+      border: 1px solid var(--line); background: var(--bar); color: var(--ink);
+    }
+    .btn:hover { border-color: var(--blue); color: var(--blue); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #274f90; color: #fff; }
+    .btn[hidden] { display: none; }
+
+    .list-head {
+      display: flex; align-items: baseline; justify-content: space-between;
+      padding: 16px 18px 12px; border-bottom: 1px solid var(--line-soft);
+    }
+    .list-head h2 { font-size: 17px; }
+    .list-head h2 .en { font-size: 14px; margin-left: 4px; }
+    .list-head span { font-size: 13px; color: var(--muted); }
+    .playlist { list-style: none; margin: 0; padding: 8px; display: grid; gap: 4px; }
+
+    .item {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 34px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 10px;
+      border: 0;
+      border-radius: 12px;
+      background: transparent;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .item:hover { background: var(--bg); }
+    .item:focus-visible { outline: 2px solid var(--blue); outline-offset: 1px; }
+    .num {
+      display: grid; place-items: center;
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--blue-soft); color: var(--blue);
+      font-weight: 800; font-size: 14px;
+    }
+    .item-zh { display: block; font-weight: 700; line-height: 1.35; }
+    .item-en { display: block; font-size: 13px; color: var(--muted); line-height: 1.35; }
+    .item-meta { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    .item[aria-current="true"] { background: var(--blue-soft); }
+    .item[aria-current="true"] .num { background: var(--blue); color: #fff; }
+    .item[aria-current="true"] .item-meta { color: var(--blue); font-weight: 700; }
+
+    .item.soon { cursor: default; }
+    .item.soon:hover { background: transparent; }
+    .item.soon .num { background: var(--chip); color: var(--faint); }
+    .item.soon .item-zh { color: var(--muted); }
+    .item.soon .item-en { color: var(--faint); }
+    .badge {
+      padding: 2px 8px; border-radius: 999px;
+      background: var(--orange-soft); color: #B4601A;
+      display: inline-block; line-height: 1.5;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+    }
+
+    .tip {
+      margin: 4px 8px 10px; padding: 10px 12px;
+      border-radius: 12px; background: #EEF3FB;
+      font-size: 13px; color: var(--muted);
+    }
+
+    /* ---------- layout: player, notes under it, playlist pinned on the right ---------- */
+    .layout {
+      grid-template-rows: auto 1fr;
+      grid-template-areas: "player side" "notes side";
+    }
+    .player { grid-area: player; }
+    .notes-card { grid-area: notes; }
+    .side { grid-area: side; position: sticky; top: 16px; }
+
+    /* ---------- study notes ---------- */
+    .notes-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px 16px; padding: 18px 24px 14px; border-bottom: 1px solid var(--line-soft);
+    }
+    .notes-head h2 { font-size: 20px; font-weight: 800; }
+    .notes-head h2 .en { font-size: 15px; margin-left: 6px; }
+    .notes-toc { display: flex; flex-wrap: wrap; gap: 6px; }
+    .notes-toc button {
+      font: inherit; font-size: 13px; font-weight: 700;
+      padding: 3px 12px; border: 0; border-radius: 999px;
+      background: var(--chip); color: var(--ink); cursor: pointer;
+    }
+    .notes-toc button:hover { background: var(--blue-soft); color: var(--blue); }
+    .notes { padding: 4px 24px 28px; line-height: 1.75; }
+    .notes[hidden] { display: none; }
+    .n-sec { padding-top: 22px; scroll-margin-top: 16px; }
+    .n-sec + .n-sec { margin-top: 12px; border-top: 1px dashed var(--line); }
+    .notes h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .notes h3 .en { font-size: 15px; }
+    .n-badge {
+      display: grid; place-items: center; flex: none;
+      width: 30px; height: 30px; border-radius: 50%;
+      background: var(--blue); color: #fff; font-size: 15px;
+    }
+    .notes h4 { margin: 22px 0 6px; font-size: 16.5px; font-weight: 800; color: var(--blue); }
+    .notes h4 .en { font-size: 14px; margin-left: 4px; }
+    .notes p, .notes ul { margin: 8px 0; }
+    .notes ul { padding-left: 1.3em; }
+    .notes li { margin: 3px 0; }
+    .notes .katex { font-size: 1.07em; }
+    .notes .katex-display { margin: 12px 0; padding: 4px 2px; overflow-x: auto; overflow-y: hidden; }
+    .n-steps { list-style: none; padding: 0; margin: 10px 0; counter-reset: s; display: grid; gap: 8px; }
+    .n-steps > li {
+      counter-increment: s; position: relative; margin: 0;
+      padding: 10px 14px 10px 52px;
+      background: var(--bar); border: 1px solid var(--line-soft); border-radius: 12px;
+    }
+    .n-steps > li::before {
+      content: counter(s); position: absolute; left: 14px; top: 12px;
+      display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+      background: var(--orange); color: #fff; font-weight: 800; font-size: 14px; line-height: 1;
+    }
+    .n-steps .en { display: block; font-size: 14px; }
+    .callout { margin: 14px 0; padding: 12px 16px; border-radius: 12px; border: 1px solid; }
+    .callout > :first-child { margin-top: 0; }
+    .callout > :last-child { margin-bottom: 0; }
+    .callout.warn { background: #FFF1E3; border-color: #F2B57A; }
+    .callout.tip { background: #EEF3FB; border-color: #B9CBEA; }
+    .callout.answer { background: #F1FAF4; border: 2px solid #2E9D5B; }
+    .callout.answer .katex-display { margin: 6px 0; }
+    .tbl-wrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line-soft); border-radius: 12px; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+    .tbl th, .tbl td { padding: 8px 12px; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+    .tbl th { background: var(--bar); font-weight: 700; white-space: nowrap; }
+    .tbl tr:last-child > * { border-bottom: 0; }
+    .tbl.tnum th, .tbl.tnum td { text-align: center; vertical-align: middle; white-space: nowrap; padding: 6px 10px; }
+    .tbl .pivot { background: #FFE3C4; font-weight: 800; box-shadow: inset 0 0 0 2px var(--orange); }
+    .tbl .hl { background: #DCF1E3; font-weight: 700; }
+    .tbl .sig > * { background: #F3EFE4; font-weight: 600; }
+    .tbl .dim { color: var(--faint); }
+    .ok { color: #2E9D5B; font-weight: 700; }
+    .no { color: #D64541; font-weight: 700; }
+    .tbl-note { font-size: 14px; color: var(--muted); margin-top: -4px !important; }
+    .net { display: block; width: 100%; max-width: 640px; height: auto; margin: 12px auto; font-family: var(--font); }
+    .practice-q { padding: 14px 18px; border-radius: 12px; background: var(--bar); border: 1px solid var(--line); }
+    .practice-q > :first-child { margin-top: 0; }
+    .practice-q > :last-child { margin-bottom: 0; }
+    .solution { margin: 14px 0 0; border: 2px solid #2E9D5B; border-radius: 12px; background: #F1FAF4; }
+    .solution > summary {
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 16px; cursor: pointer; list-style: none;
+      font-weight: 800; color: #24804A;
+    }
+    .solution > summary::-webkit-details-marker { display: none; }
+    .solution > summary::before { content: "▸"; transition: transform 0.15s; }
+    .solution[open] > summary::before { transform: rotate(90deg); }
+    .solution > summary .en { color: #4F8F69; }
+    .solution > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; border-radius: 10px; }
+    .solution-body { padding: 0 16px 14px; border-top: 1px solid #BFE3CC; }
+    .notes code, .hw-map code {
+      font-family: Consolas, "Cascadia Mono", monospace; font-size: 0.92em;
+      padding: 1px 5px; border-radius: 5px; background: var(--chip);
+    }
+
+    /* notes-only entries (no video): hide the player */
+    .player video[hidden] { display: none; }
+    .badge.notes { background: var(--blue-soft); color: var(--blue); }
+
+    /* homework map under the intro */
+    .hw-map {
+      margin-top: 18px; max-width: 780px;
+      background: var(--card); border: 1px solid var(--line-soft); border-radius: 12px;
+    }
+    .hw-map > summary { padding: 10px 16px; cursor: pointer; font-weight: 700; list-style: none; }
+    .hw-map > summary::-webkit-details-marker { display: none; }
+    .hw-map > summary::before { content: "▸ "; color: var(--orange); }
+    .hw-map[open] > summary::before { content: "▾ "; }
+    .hw-map > summary .en { font-size: 14px; margin-left: 4px; }
+    .hw-map .tbl-wrap { margin: 0 12px 12px; }
+    .hw-map .tbl { font-size: 14px; }
+    .hw-map a { font-weight: 700; text-decoration: none; }
+    .hw-map a:hover { text-decoration: underline; }
+
+    footer { margin-top: auto; border-top: 1px solid var(--line); background: var(--bar); }
+    footer .wrap { padding-top: 18px; padding-bottom: 18px; font-size: 14px; color: var(--muted); text-align: center; }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; grid-template-rows: none; grid-template-areas: "player" "notes" "side"; }
+      .side { position: static; }
+    }
+    @media (max-width: 560px) {
+      .wrap { padding: 0 14px; }
+      .intro { padding: 28px 0 20px; }
+      .bar-count .en { display: none; }
+      .layout { gap: 16px; }
+      .player { border-radius: 12px; }
+      .now { padding: 14px 16px 16px; }
+      .now-title { font-size: 20px; }
+      .notes-head { padding: 16px 16px 12px; }
+      .notes { padding: 0 16px 22px; }
+      .notes .katex { font-size: 1em; }
+      .n-steps > li { padding-left: 46px; }
+      .n-steps > li::before { left: 11px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap">
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span>计算机建模 <span class="en">期末复习</span></div>
+      <div class="bar-count" data-count></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <p class="kicker">计算机建模 · 期末重点<span class="en">Final exam review</span></p>
+      <h1 class="title">期末复习视频</h1>
+      <p class="subtitle en">Short narrated videos for the big exam questions, with subtitles.</p>
+      <div class="steps" aria-label="Every video has three parts">
+        <span class="step">① 知识点 <span class="en">idea</span></span><span class="arrow" aria-hidden="true">→</span>
+        <span class="step">② 方法 <span class="en">exam steps</span></span><span class="arrow" aria-hidden="true">→</span>
+        <span class="step">③ 例题 <span class="en">worked problem</span></span>
+      </div>
+      <details class="hw-map">
+        <summary>📋 作业对照表 <span class="en">Where is each homework question? (习题作业.pdf, all covered)</span></summary>
+        <div class="tbl-wrap"><table class="tbl">
+          <tr><th>章</th><th>题</th><th>在哪里讲</th></tr>
+          <tr><td rowspan="2">第2章</td><td>1 KKT</td><td><a href="#kkt">01 KKT 条件</a> · ③ 例题</td></tr>
+          <tr><td>2–9 最速下降、拟牛顿、罚函数、DFP、填空</td><td><a href="#kkt">01 KKT 条件</a> · ⑤ 本章作业</td></tr>
+          <tr><td rowspan="3">第3章</td><td>1 标准型 · 3 人工变量</td><td><a href="#standard-form">02 线性规划标准型</a> · ③ 例题</td></tr>
+          <tr><td>2 单纯形法</td><td><a href="#simplex">03 单纯形法</a> · ③ 例题②</td></tr>
+          <tr><td>4 原始-对偶内点法</td><td><a href="#simplex">03 单纯形法</a> · ⑤ 本章作业</td></tr>
+          <tr><td rowspan="2">第4章</td><td>1 TSP · 2 分支定界 · 3 割平面</td><td><a href="#integer-01">05 0-1 整数规划</a> · ⑤ 本章作业</td></tr>
+          <tr><td>4 供应站</td><td><a href="#integer-01">05 0-1 整数规划</a> · ③ 例题②</td></tr>
+          <tr><td rowspan="2">第5章</td><td>1 邻接矩阵 / 关联矩阵</td><td><a href="#max-flow">04 最大流与最小割</a> · ⑤ 本章作业</td></tr>
+          <tr><td>2 输油管道</td><td><a href="#max-flow">04 最大流与最小割</a> · ③ 例题</td></tr>
+          <tr><td>第6章</td><td>1–8 遗传算法、蚁群算法</td><td><a href="#ch6">06 遗传算法与蚁群算法</a>（只有文字讲解）</td></tr>
+        </table></div>
+      </details>
+    </section>
+
+    <div class="layout">
+      <section class="card player" aria-label="Video player">
+        <video controls preload="metadata" playsinline data-video></video>
+        <div class="now">
+          <div class="now-head">
+            <span class="now-num" data-now-num></span>
+            <h2 class="now-title" data-now-title></h2>
+          </div>
+          <p class="now-en en" data-now-en></p>
+          <p class="now-desc" data-now-desc></p>
+          <p class="now-desc-en en" data-now-desc-en></p>
+          <div class="now-actions">
+            <button type="button" class="btn btn-primary" data-next hidden>下一个 <span aria-hidden="true">→</span></button>
+            <a class="btn" data-download download>下载 <span class="en">download</span> ↓</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="card notes-card" aria-label="知识点讲解 Study notes">
+        <div class="notes-head">
+          <h2>知识点讲解<span class="en">Study notes</span></h2>
+          <nav class="notes-toc" aria-label="Jump to section" data-notes-toc></nav>
+        </div>
+
+        <!-- ===================================================== 01 KKT -->
+        <article class="notes" data-notes="kkt" hidden>
+          <section class="n-sec" data-toc="① 知识点">
+            <h3><span class="n-badge">①</span>知识点 <span class="en">The idea</span></h3>
+
+            <h4>直观理解 <span class="en">A ball and a wall</span></h4>
+            <p>Without constraints, a minimum is where the slope is zero: $\nabla f(x) = 0$ (梯度为零). A constraint (<b>约束条件</b>) works like a wall. The ball rolls until it hits the wall and stops there, even though the slope is <b>not</b> zero.</p>
+            <p>It stays still because two forces balance: the hill pulls it downhill, and the wall pushes back. The number $u$ says how hard the wall pushes. It is called the <b>拉格朗日乘子</b> (Lagrange multiplier).</p>
+
+            <h4>课本写法 <span class="en">Textbook form</span></h4>
+            $$\begin{aligned}\min\ \ & f(x)\\ \text{s.t.}\ \ & g_i(x) \ge 0 \qquad (\text{乘子 } u_i)\\ & h_j(x) = 0 \qquad (\text{乘子 } v_j)\end{aligned}$$
+            <p>拉格朗日函数 (Lagrangian): one multiplier per constraint.</p>
+            $$L(x,u,v) = f(x) - \sum_i u_i\,g_i(x) - \sum_j v_j\,h_j(x)$$
+
+            <h4>KKT 四个条件 <span class="en">The four conditions</span></h4>
+            <div class="tbl-wrap"><table class="tbl">
+              <tr><th>条件</th><th>公式</th><th>意思 Meaning</th></tr>
+              <tr><td>① 稳定性条件<br><span class="en">Stationarity</span></td><td>$\nabla f(x) - \sum_i u_i \nabla g_i(x) - \sum_j v_j \nabla h_j(x) = 0$</td><td>力平衡 · forces balance</td></tr>
+              <tr><td>② 原问题可行性<br><span class="en">Primal feasibility</span></td><td>$g_i(x) \ge 0,\ \ h_j(x) = 0$</td><td>待在允许区域 · stay in the allowed area</td></tr>
+              <tr><td>③ 对偶可行性<br><span class="en">Dual feasibility</span></td><td>$u_i \ge 0$ （$v_j$ 可正可负）</td><td>墙只能推 · a wall only pushes. An equality is a wall on both sides, so $v_j$ can have any sign.</td></tr>
+              <tr><td>④ 互补松弛<br><span class="en">Complementary slackness</span></td><td>$u_i\, g_i(x) = 0$</td><td>不接触就不推 · no touch, no push</td></tr>
+            </table></div>
+
+            <div class="callout warn">
+              <p><b>⚠️ 易错点</b>: if a problem writes a constraint as $g_i(x) \le 0$, the signs flip: $L = f + \sum_i \lambda_i g_i,\ \lambda_i \ge 0$.</p>
+              <p>先统一成 $g_i(x) \ge 0$ 再写，不要混用！ For example, $x_1 + x_2 \le 2$ becomes $g(x) = 2 - x_1 - x_2 \ge 0$.</p>
+            </div>
+
+            <h4>KKT 点什么时候就是最优解？ <span class="en">When is a KKT point the answer?</span></h4>
+            <p>If $f$ is convex (凸), every $g_i$ is concave (凹), and every $h_j$ is linear (线性), the problem is a convex problem. Then a KKT point is the <b>全局最优解</b> (global minimum).</p>
+          </section>
+
+          <section class="n-sec" data-toc="② 方法">
+            <h3><span class="n-badge">②</span>方法 <span class="en">The exam method</span></h3>
+            <ol class="n-steps">
+              <li><b>整理形式，写出 $L$</b><span class="en">Rewrite every constraint as $g_i(x) \ge 0$, then write $L$.</span></li>
+              <li><b>求梯度，写 KKT 方程组</b><span class="en">Compute $\nabla f$ and every $\nabla g_i$. Write all four groups of conditions.</span></li>
+              <li><b>分情况讨论（关键）</b><span class="en">Each inequality has two choices: $g_i = 0$ (touch the wall) or $u_i = 0$ (no touch). With $m$ constraints there are $2^m$ cases.</span></li>
+              <li><b>解方程，检查 $u_i \ge 0$ 和可行性</b><span class="en">Solve each case. Reject it if some $u_i \lt 0$ or some constraint is broken.</span></li>
+              <li><b>下结论</b><span class="en">Convex problem ⇒ the KKT point is the global minimum.</span></li>
+            </ol>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th>2 个约束 → 4 种情况</th><th>$g_2 = 0$ 碰</th><th>$u_2 = 0$ 不碰</th></tr>
+              <tr><th>$g_1 = 0$ 碰</th><td>④ 两个都碰</td><td>③ 只碰 $g_1$</td></tr>
+              <tr><th>$u_1 = 0$ 不碰</th><td>② 只碰 $g_2$</td><td>① 都不碰</td></tr>
+            </table></div>
+          </section>
+
+          <section class="n-sec" data-toc="③ 例题">
+            <h3><span class="n-badge">③</span>例题 <span class="en">作业 第2章 第1题</span></h3>
+            <p>写出KKT条件，并基于KKT条件，求解下列问题的最优解。</p>
+            $$\begin{aligned}\min\ \ & f(x) = (x_1-2)^2 + (x_2-1)^2\\ \text{s.t.}\ \ & g_1(x) = -x_1^2 + x_2 \ge 0\\ & g_2(x) = -x_1 - x_2 + 2 \ge 0\end{aligned}$$
+
+            <h4>先画图 <span class="en">Picture first</span></h4>
+            <ul>
+              <li>$g_1 \ge 0 \iff x_2 \ge x_1^2$: above the parabola (抛物线上方).</li>
+              <li>$g_2 \ge 0 \iff x_1 + x_2 \le 2$: below the line (直线下方).</li>
+              <li>$f$ is the squared distance to the point $(2,1)$, which is outside the region. So the question is: which allowed point is closest to $(2,1)$?</li>
+            </ul>
+
+            <h4>第1步 梯度与 $L$ <span class="en">Gradients and L</span></h4>
+            <p>The constraints are already in the form $g_i \ge 0$ ✓.</p>
+            $$\nabla f = \begin{pmatrix} 2(x_1-2) \\ 2(x_2-1) \end{pmatrix},\quad \nabla g_1 = \begin{pmatrix} -2x_1 \\ 1 \end{pmatrix},\quad \nabla g_2 = \begin{pmatrix} -1 \\ -1 \end{pmatrix}$$
+            $$L = (x_1-2)^2 + (x_2-1)^2 - u_1(-x_1^2 + x_2) - u_2(-x_1 - x_2 + 2)$$
+
+            <h4>第2步 KKT 方程组 <span class="en">The KKT system</span></h4>
+            $$\begin{aligned} & 2(x_1-2) + 2u_1x_1 + u_2 = 0 && (1)\\ & 2(x_2-1) - u_1 + u_2 = 0 && (2)\\ & u_1(-x_1^2 + x_2) = 0,\quad u_2(-x_1 - x_2 + 2) = 0 && (3)\\ & u_1,\, u_2 \ge 0;\qquad g_1,\, g_2 \ge 0 && (4)\end{aligned}$$
+            <div class="callout warn"><p>⚠️ 注意符号 Watch the sign: $-u_1 \cdot (-2x_1) = +2u_1x_1$.</p></div>
+
+            <h4>第3步 分情况讨论 <span class="en">Four cases</span></h4>
+            <div class="tbl-wrap"><table class="tbl">
+              <tr><th>情况</th><th>假设</th><th>解出来</th><th>判断</th></tr>
+              <tr><td>① 都不碰</td><td>$u_1 = u_2 = 0$</td><td>$x = (2,1)$, $g_1 = -3$</td><td class="no">✗ 不可行</td></tr>
+              <tr><td>② 只碰直线</td><td>$u_1 = 0,\ g_2 = 0$</td><td>$x = (\tfrac32, \tfrac12)$, $u_2 = 1$, $g_1 = -\tfrac74$</td><td class="no">✗ 不可行</td></tr>
+              <tr><td>③ 只碰抛物线</td><td>$g_1 = 0,\ u_2 = 0$</td><td>$2x_1^3 - x_1 - 2 = 0$, $x \approx (1.17, 1.36)$, $g_2 \approx -0.52$</td><td class="no">✗ 不可行</td></tr>
+              <tr><td rowspan="2">④ 两个都碰</td><td rowspan="2">$g_1 = g_2 = 0$<br>$\Rightarrow x_1^2 + x_1 - 2 = 0$</td><td>$(-2, 4)$: $u_1 = -\tfrac{14}{3}$</td><td class="no">✗ $u_1 \lt 0$</td></tr>
+              <tr><td>$(1, 1)$: $u_1 = u_2 = \tfrac23$</td><td class="ok">✓ KKT 点</td></tr>
+            </table></div>
+            <p class="tbl-note">How case ④ works at $(1,1)$: (2) gives $u_1 = u_2$, then (1) gives $-2 + 3u_1 = 0$, so $u_1 = u_2 = \tfrac23$.</p>
+
+            <h4>第4步 检验：力平衡 <span class="en">Check: the forces balance</span></h4>
+            $$\nabla f(1,1) = \begin{pmatrix}-2\\0\end{pmatrix} = \tfrac23\begin{pmatrix}-2\\1\end{pmatrix} + \tfrac23\begin{pmatrix}-1\\-1\end{pmatrix}\ \checkmark$$
+
+            <h4>第5步 结论 <span class="en">Conclude</span></h4>
+            <p>$f$ is convex ✓, $g_1$ is concave ✓, $g_2$ is linear ✓. So this is a convex problem, and the KKT point is the global minimum.</p>
+            <div class="callout answer">
+              <p><b>答案 Answer</b></p>
+              $$x^* = (1,\,1)^T,\qquad f^* = 1,\qquad u^* = \left(\tfrac23,\,\tfrac23\right)$$
+            </div>
+            <div class="callout tip"><p>💡 <b>考试提示</b>: 写出 KKT 方程组 + 每种情况 + 舍去理由。You get points for the process (过程分), not only the final answer.</p></div>
+          </section>
+
+          <section class="n-sec" data-toc="④ 练习">
+            <h3><span class="n-badge">④</span>练习题 <span class="en">Practice (original problem)</span></h3>
+            <div class="practice-q">
+              <p>用 KKT 条件求解 · Solve with the KKT conditions:</p>
+              $$\begin{aligned}\min\ \ & f(x) = (x_1-2)^2 + (x_2-3)^2\\ \text{s.t.}\ \ & x_1 + x_2 \le 4\\ & x_1 \ge 0\end{aligned}$$
+              <p class="tbl-note">提示 Hint: the first constraint is "≤". Rewrite it first.</p>
+            </div>
+            <details class="solution">
+              <summary>查看答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                <h4>第1步 整理形式</h4>
+                <p>$g_1(x) = 4 - x_1 - x_2 \ge 0$, $\ g_2(x) = x_1 \ge 0$, so $\nabla g_1 = (-1,-1)^T$, $\nabla g_2 = (1, 0)^T$.</p>
+                $$L = (x_1-2)^2 + (x_2-3)^2 - u_1(4 - x_1 - x_2) - u_2 x_1$$
+                <h4>第2步 KKT 方程组</h4>
+                $$\begin{aligned} & 2(x_1-2) + u_1 - u_2 = 0 && (1)\\ & 2(x_2-3) + u_1 = 0 && (2)\\ & u_1(4 - x_1 - x_2) = 0,\quad u_2 x_1 = 0 && (3)\\ & u_1, u_2 \ge 0;\quad g_1, g_2 \ge 0 && (4)\end{aligned}$$
+                <h4>第3、4步 四种情况</h4>
+                <div class="tbl-wrap"><table class="tbl">
+                  <tr><th>情况</th><th>解出来</th><th>判断</th></tr>
+                  <tr><td>① $u_1 = u_2 = 0$</td><td>$x = (2, 3)$, $g_1 = -1$</td><td class="no">✗ 不可行</td></tr>
+                  <tr><td>② $u_1 = 0,\ x_1 = 0$</td><td>$x = (0, 3)$, $u_2 = -4$</td><td class="no">✗ $u_2 \lt 0$</td></tr>
+                  <tr><td>③ $x_1 + x_2 = 4,\ u_2 = 0$</td><td>(1)(2) ⇒ $x_1 - 2 = x_2 - 3$ ⇒ $x = (\tfrac32, \tfrac52)$, $u_1 = 1$, $g_2 = \tfrac32 \ge 0$</td><td class="ok">✓ KKT 点</td></tr>
+                  <tr><td>④ $x_1 + x_2 = 4,\ x_1 = 0$</td><td>$x = (0, 4)$, $u_1 = -2$, $u_2 = -6$</td><td class="no">✗ $u \lt 0$</td></tr>
+                </table></div>
+                <h4>第5步 结论</h4>
+                <p>$f$ is convex and both constraints are linear, so the KKT point is the global minimum. Notice $u_2 = 0$: the point doesn't touch the wall $x_1 = 0$, so that wall doesn't push (互补松弛).</p>
+                <div class="callout answer">
+                  $$x^* = \left(\tfrac32,\,\tfrac52\right)^T,\qquad f^* = \tfrac12,\qquad u^* = (1,\,0)$$
+                </div>
+              </div>
+            </details>
+          </section>
+
+          <section class="n-sec" data-toc="⑤ 本章作业">
+            <h3><span class="n-badge">⑤</span>第2章其他作业 <span class="en">More homework from chapter 2</span></h3>
+            <p class="tbl-note">第1题 (KKT) 就是上面的 ③ 例题。下面是第 2–9 题，解答默认折叠，先自己试一试。 Q1 is the worked example in ③. Try each one before opening the solution.</p>
+
+            <h4>第2题 最速下降法 <span class="en">Steepest descent</span></h4>
+            <div class="practice-q">
+              <p>用最速下降法求解，初始点 $x^{(1)} = (0, 0)^T$，迭代两次，求最优解：</p>
+              $$\min\ f(x) = x_1 - x_2 + 2x_1^2 + 2x_1x_2 + x_2^2$$
+            </div>
+            <details class="solution">
+              <summary>查看解答 <span class="en">Show solution</span></summary>
+              <div class="solution-body">
+                <p><b>思路</b>: each step goes in the direction $d_k = -\nabla f(x^{(k)})$ (负梯度). The step length $\lambda_k$ minimizes $\varphi(\lambda) = f(x^{(k)} + \lambda d_k)$ (精确线搜索).</p>
+                $$\nabla f(x) = \begin{pmatrix} 1 + 4x_1 + 2x_2 \\ -1 + 2x_1 + 2x_2 \end{pmatrix}$$
+                <p><b>第1次迭代</b>: $g_1 = \nabla f(0,0) = (1, -1)^T$, $\ d_1 = (-1, 1)^T$. Then $x^{(1)} + \lambda d_1 = (-\lambda, \lambda)$:</p>
+                $$\varphi(\lambda) = -\lambda - \lambda + 2\lambda^2 - 2\lambda^2 + \lambda^2 = \lambda^2 - 2\lambda,\qquad \varphi'(\lambda) = 2\lambda - 2 = 0 \Rightarrow \lambda_1 = 1$$
+                $$x^{(2)} = (0,0)^T + 1\cdot(-1, 1)^T = (-1,\ 1)^T,\qquad f(x^{(2)}) = -1$$
+                <p><b>第2次迭代</b>: $g_2 = \nabla f(-1, 1) = (-1, -1)^T$, $\ d_2 = (1, 1)^T$. Then $x^{(2)} + \lambda d_2 = (-1+\lambda,\ 1+\lambda)$:</p>
+                $$\varphi(\lambda) = 5\lambda^2 - 2\lambda - 1,\qquad \varphi'(\lambda) = 10\lambda - 2 = 0 \Rightarrow \lambda_2 = \tfrac15$$
+                $$x^{(3)} = (-1, 1)^T + \tfrac15(1, 1)^T = \left(-\tfrac45,\ \tfrac65\right)^T,\qquad f(x^{(3)}) = -\tfrac65$$
+                <p>Now $g_3 = (\tfrac15, -\tfrac15)^T \ne 0$, so we are close but not finished.</p>
+                <p><b>最优解</b>: set $\nabla f = 0$: $4x_1 + 2x_2 = -1$ and $2x_1 + 2x_2 = 1$, so $x_1 = -1$, $x_2 = \tfrac32$. The Hessian $\begin{pmatrix}4&2\\2&2\end{pmatrix}$ is positive definite ($4 \gt 0$, $4\cdot 2 - 2^2 = 4 \gt 0$), so $f$ is convex and this is the global minimum.</p>
+                <div class="callout answer">
+                  <p>两次迭代后 $x^{(3)} = (-0.8,\ 1.2)^T$, $f = -1.2$；最优解 $x^* = (-1,\ 1.5)^T$, $f^* = -1.25$.</p>
+                </div>
+                <p class="tbl-note">Shortcut for a quadratic with Hessian $Q$: $\lambda_k = -\dfrac{g_k^T d_k}{d_k^T Q d_k}$, giving $\lambda_1 = \tfrac22 = 1$ and $\lambda_2 = \tfrac{2}{10} = \tfrac15$. Also $d_1^T d_2 = 0$: with exact line search, consecutive directions are perpendicular. That zigzag (锯齿现象) is why steepest descent can be slow.</p>
+              </div>
+            </details>
+
+            <h4>第3题 拟牛顿法相较于牛顿法的优势 <span class="en">Why quasi-Newton?</span></h4>
+            <details class="solution">
+              <summary>查看参考答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                <ul>
+                  <li><b>不用算二阶导数</b>：只用梯度，根据前后两次梯度的变化估计 Hessian 的逆. Only first derivatives are needed.</li>
+                  <li><b>不用求逆矩阵</b>：$H_k$ 直接近似 $[\nabla^2 f]^{-1}$，每步只做简单的修正 (e.g. DFP, BFGS). Much less work per step than inverting a matrix.</li>
+                  <li><b>总是下降方向</b>：$H_k$ 保持正定，所以 $d_k = -H_k g_k$ 一定是下降方向. Newton's direction may not be a descent direction when the Hessian is not positive definite.</li>
+                  <li><b>收敛仍然快</b>：超线性收敛，比最速下降法快很多. For a quadratic with exact line search, it finishes in at most $n$ steps (see Q6).</li>
+                </ul>
+              </div>
+            </details>
+
+            <h4>第4题 推导拟牛顿条件 <span class="en">Derive the quasi-Newton condition</span></h4>
+            <details class="solution">
+              <summary>查看参考答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                <p>记 $g_k = \nabla f(x_k)$，$s_k = x_{k+1} - x_k$，$y_k = g_{k+1} - g_k$. Expand $f$ around $x_{k+1}$ (二阶泰勒展开):</p>
+                $$f(x) \approx f(x_{k+1}) + g_{k+1}^T(x - x_{k+1}) + \tfrac12 (x - x_{k+1})^T \nabla^2 f(x_{k+1})\,(x - x_{k+1})$$
+                <p>Take the gradient of both sides:</p>
+                $$\nabla f(x) \approx g_{k+1} + \nabla^2 f(x_{k+1})\,(x - x_{k+1})$$
+                <p>Put $x = x_k$:</p>
+                $$g_k \approx g_{k+1} + \nabla^2 f(x_{k+1})(x_k - x_{k+1}) \ \Longrightarrow\ y_k \approx \nabla^2 f(x_{k+1})\, s_k \ \Longrightarrow\ s_k \approx [\nabla^2 f(x_{k+1})]^{-1} y_k$$
+                <p>We want $H_{k+1}$, our approximation of the inverse Hessian, to satisfy this exactly:</p>
+                <div class="callout answer">$$H_{k+1}\, y_k = s_k \qquad (\text{拟牛顿条件 / 割线方程})$$</div>
+                <p class="tbl-note">If you approximate the Hessian itself with $B_{k+1}$, the same condition reads $B_{k+1} s_k = y_k$.</p>
+              </div>
+            </details>
+
+            <h4>第5题 内点 / 外点罚函数的异同 <span class="en">Interior vs. exterior penalty</span></h4>
+            <details class="solution">
+              <summary>查看参考答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                <p><b>相同点</b>：都在目标函数里加一项，把<b>有约束</b>问题转化为一系列<b>无约束</b>问题；反复求解并调整参数，解逐步逼近原问题的最优解. Both turn a constrained problem into a sequence of unconstrained ones.</p>
+                <p>Write the constraints as $g_i(x) \le 0$, $h_j(x) = 0$:</p>
+                $$\text{外点法: } F(x, \lambda) = f(x) + \lambda\Big[\sum_i \max\{0, g_i(x)\}^2 + \sum_j h_j(x)^2\Big],\quad \lambda \to +\infty$$
+                $$\text{内点法: } F(x, \mu) = f(x) - \mu \sum_i \ln[-g_i(x)],\quad \mu \to 0^+$$
+                <div class="tbl-wrap"><table class="tbl">
+                  <tr><th>不同点</th><th>外点法 exterior</th><th>内点法 interior</th></tr>
+                  <tr><td>起点</td><td>可在可行域外，任意</td><td>必须严格在可行域内</td></tr>
+                  <tr><td>思想</td><td>违反约束就惩罚</td><td>接近边界就设置障碍</td></tr>
+                  <tr><td>参数</td><td>罚系数 $\lambda$ 逐渐增大</td><td>障碍参数 $\mu$ 逐渐减小</td></tr>
+                  <tr><td>迭代点</td><td>从可行域外逼近，中间解一般不可行</td><td>一直在可行域内，中途停止也是可行解</td></tr>
+                  <tr><td>等式约束</td><td>可直接加平方罚项</td><td>一般需另行处理</td></tr>
+                </table></div>
+              </div>
+            </details>
+
+            <h4>第6题 DFP 方法 <span class="en">The DFP method</span></h4>
+            <div class="practice-q">
+              <p>用 DFP 方法求解，$\varepsilon = 0.2$，$x^{(1)} = (2, 2)^T$，$H_1 = I$：</p>
+              $$\min\ f(x) = x_1^2 + 25x_2^2$$
+            </div>
+            <details class="solution">
+              <summary>查看解答 <span class="en">Show solution</span></summary>
+              <div class="solution-body">
+                <p>$\nabla f = (2x_1,\ 50x_2)^T$, and the Hessian is $Q = \begin{pmatrix}2&0\\0&50\end{pmatrix}$. Exact line search: $\lambda_k = -\dfrac{g_k^T d_k}{d_k^T Q d_k}$. DFP update:</p>
+                $$H_{k+1} = H_k + \frac{s_k s_k^T}{s_k^T y_k} - \frac{H_k y_k y_k^T H_k}{y_k^T H_k y_k}$$
+                <p><b>第1次</b>: $g_1 = (4,\ 100)^T$, $\|g_1\| \approx 100.08 \gt 0.2$. $\ d_1 = -H_1 g_1 = (-4,\ -100)^T$.</p>
+                $$\lambda_1 = \frac{16 + 10000}{2\cdot 16 + 50\cdot 10000} = \frac{10016}{500032} \approx 0.02003,\qquad x^{(2)} = x^{(1)} + \lambda_1 d_1 \approx (1.9199,\ -0.0031)^T$$
+                <p><b>第2次</b>: $g_2 \approx (3.8398,\ -0.1536)^T$, $\|g_2\| \approx 3.84 \gt 0.2$, continue.</p>
+                $$s_1 = x^{(2)} - x^{(1)} \approx (-0.0801,\ -2.0031)^T,\qquad y_1 = g_2 - g_1 \approx (-0.1602,\ -100.1536)^T$$
+                $$H_2 \approx \begin{pmatrix} 1.0000 & -0.0008 \\ -0.0008 & 0.0200 \end{pmatrix},\qquad d_2 = -H_2 g_2 \approx (-3.8400,\ 0.0061)^T$$
+                $$\lambda_2 \approx 0.5000,\qquad x^{(3)} = x^{(2)} + \lambda_2 d_2 = (0,\ 0)^T$$
+                <p><b>第3次</b>: $g_3 = (0, 0)^T$, $\|g_3\| = 0 \lt 0.2$ → stop.</p>
+                <div class="callout answer"><p>最优解 $x^* = (0,\ 0)^T$，$f^* = 0$.</p></div>
+                <p class="tbl-note">Exact values: $\lambda_1 = \tfrac{313}{15626}$, $x^{(2)} = \left(\tfrac{15000}{7813}, -\tfrac{24}{7813}\right)^T$. Because $f$ is a quadratic in 2 variables, DFP with exact line search ends in 2 steps, and then $H_3 = Q^{-1} = \mathrm{diag}(\tfrac12, \tfrac1{50})$ exactly. The numbers here are messy; the review PDF's DFP example (选学) has nicer ones. Focus on the steps.</p>
+              </div>
+            </details>
+
+            <h4>第7–9题 填空 <span class="en">Fill in the blanks</span></h4>
+            <div class="practice-q">
+              <p>7. 常见的三个线搜准则分别为 ____、____、____。</p>
+              <p>8. 下降方向 $d$ 需要满足的条件为 ____。</p>
+              <p>9. 外点罚函数通过在原始的目标函数中添加 ____，将 ____ 优化问题转化为一系列 ____ 优化问题进行求解。</p>
+            </div>
+            <details class="solution">
+              <summary>查看答案 <span class="en">Show answers</span></summary>
+              <div class="solution-body">
+                <p><b>7.</b> Armijo 准则、Goldstein 准则、Wolfe 准则。 <span class="en">Armijo asks for enough decrease: $f(x_k + \lambda d_k) \le f(x_k) + c_1 \lambda\, g_k^T d_k$. Goldstein also stops the step from being too short. Wolfe adds a curvature (slope) condition.</span></p>
+                <p><b>8.</b> $\nabla f(x)^T d \lt 0$ <span class="en">(the gradient and the direction make an obtuse angle)</span></p>
+                <p><b>9.</b> 惩罚项（罚函数项）；有约束；无约束。</p>
+              </div>
+            </details>
+          </section>
+        </article>
+
+        <!-- ===================================================== 02 STANDARD FORM -->
+        <article class="notes" data-notes="standard-form" hidden>
+          <section class="n-sec" data-toc="① 知识点">
+            <h3><span class="n-badge">①</span>知识点 <span class="en">The rules</span></h3>
+
+            <h4>为什么要标准型？ <span class="en">Why a standard form?</span></h4>
+            <p>The simplex method (单纯形法) is like a machine that only accepts one input format. So we first translate every problem into the <b>标准型</b> (standard form):</p>
+            $$\begin{aligned}\max\ \ & z = c^T x\\ \text{s.t.}\ \ & Ax = b\\ & x \ge 0,\ \ b \ge 0\end{aligned}$$
+            <div class="tbl-wrap"><table class="tbl">
+              <tr><th>标准型四条</th><th>The 4 rules</th></tr>
+              <tr><td>✓ 目标最大化 $\max$</td><td>the objective is a maximum</td></tr>
+              <tr><td>✓ 约束是等式 $Ax = b$</td><td>every constraint is an equation</td></tr>
+              <tr><td>✓ 右边非负 $b \ge 0$</td><td>every right-hand side is ≥ 0</td></tr>
+              <tr><td>✓ 变量非负 $x \ge 0$</td><td>every variable is ≥ 0</td></tr>
+            </table></div>
+
+            <h4>转换规则 <span class="en">Conversion rules</span></h4>
+            <div class="tbl-wrap"><table class="tbl">
+              <tr><th>遇到</th><th>怎么做</th><th>例子</th></tr>
+              <tr><td>1. $\min$</td><td>$\min f \Rightarrow \max\,(-f)$<br><span class="en">Negate the final value back at the end.</span></td><td>$\min\ x_1 + 2x_2 \Rightarrow \max\ -x_1 - 2x_2$</td></tr>
+              <tr><td>2. $\le$</td><td>加<b>松弛变量</b> $+s$ <span class="en">(slack)</span></td><td>$x_1 + x_2 \le 10 \Rightarrow x_1 + x_2 + s = 10$<br><span class="en">limit 10, used 7 → $s = 3$ left over</span></td></tr>
+              <tr><td>3. $\ge$</td><td>减<b>剩余变量</b> $-s$ <span class="en">(surplus)</span></td><td>$x_1 + x_2 \ge 10 \Rightarrow x_1 + x_2 - s = 10$<br><span class="en">need 10, have 13 → $s = 3$ extra</span></td></tr>
+              <tr><td>4. $b \lt 0$</td><td>整行 $\times(-1)$，<b>不等号反向</b></td><td>$-x_1 + x_2 \ge -3 \Rightarrow x_1 - x_2 \le 3$</td></tr>
+              <tr><td>5. 自由变量</td><td>$x = x^+ - x^-$, $\ x^+, x^- \ge 0$</td><td>$3 = 3 - 0$, $\ -5 = 0 - 5$</td></tr>
+              <tr><td>6. $x \le 0$</td><td>$x = -y$, $\ y \ge 0$</td><td>$x = -4 \Rightarrow y = 4$</td></tr>
+            </table></div>
+            <div class="callout warn"><p><b>⚠️ 易错点</b>: 新加的松弛 / 剩余变量在目标函数中系数为 0. They don't earn anything.</p></div>
+
+            <h4>小例子 <span class="en">A small example</span></h4>
+            $$\begin{aligned}\min\ \ & -2x_1 + x_2\\ \text{s.t.}\ \ & x_1 - x_2 \ge 3\\ & x_1 \in \mathbb{R},\ x_2 \le 0\end{aligned}$$
+            <p>Let $x_1 = x^+ - x^-$ (free) and $x_2 = -y$ ($x_2 \le 0$), flip min to max, and subtract a surplus $s$:</p>
+            $$\begin{aligned}\max\ \ & 2x^+ - 2x^- + y\\ \text{s.t.}\ \ & x^+ - x^- + y - s = 3\\ & x^+, x^-, y, s \ge 0\end{aligned}$$
+          </section>
+
+          <section class="n-sec" data-toc="② 方法">
+            <h3><span class="n-badge">②</span>方法 <span class="en">The exam method</span></h3>
+            <ol class="n-steps">
+              <li><b>目标：$\min \to \max$</b><span class="en">Multiply the objective by −1 if it's a minimum.</span></li>
+              <li><b>变量：自由 → $x^+ - x^-$；$x \le 0$ → $-y$</b><span class="en">Make every variable non-negative.</span></li>
+              <li><b>右边：$b \lt 0$ → 整行 $\times(-1)$，不等号反向</b><span class="en">Make every right-hand side non-negative.</span></li>
+              <li><b>不等式 → 等式：$\le$ 加 $s$，$\ge$ 减 $s$</b><span class="en">Turn inequalities into equations with slack / surplus variables.</span></li>
+              <li><b>检查四条 ✓✓✓✓</b><span class="en">max · equations · $b \ge 0$ · $x \ge 0$</span></li>
+            </ol>
+            <div class="callout tip"><p>📝 <b>口诀</b>：目标变最大，变量都非负，右边不为负，不等变等式。</p></div>
+
+            <h4>人工变量 <span class="en">Artificial variables</span></h4>
+            <p>The simplex method needs a starting corner: every row needs its own ready-made variable (coefficient 1, only in that row).</p>
+            <ul>
+              <li>$\le$ row: the slack $+s$ works ✓</li>
+              <li>$=$ row: nothing to use ✗ → add an artificial variable $a$</li>
+              <li>$\ge$ row: $-s$ has coefficient −1 ✗ → add $a$</li>
+            </ul>
+            <p>An artificial variable is temporary scaffolding (脚手架): we need it to start, but it must be 0 at the end. Two ways to remove it:</p>
+            <div class="tbl-wrap"><table class="tbl">
+              <tr><th>大 M 法 <span class="en">Big M</span></th><td>Put a huge penalty in the objective: $\max:\ \ldots - Ma$ $\quad\min:\ \ldots + Ma$</td></tr>
+              <tr><th>两阶段法 <span class="en">Two-phase</span></th><td>Phase 1: $\min\ w = \sum a$.<br>$w^* = 0$ → drop $a$, phase 2 solves the real objective.<br>$w^* \gt 0$ → 原问题无可行解 (infeasible).</td></tr>
+            </table></div>
+          </section>
+
+          <section class="n-sec" data-toc="③ 例题">
+            <h3><span class="n-badge">③</span>例题 <span class="en">作业 第3章 第1、3题</span></h3>
+
+            <h4>第1题：化成标准型 <span class="en">Convert to standard form</span></h4>
+            $$\begin{aligned}\max\ \ & z = x_1 + 3|x_2| + 2x_3\\ \text{s.t.}\ \ & 2x_1 + x_2 \le 8\\ & x_1 + 2x_2 - x_3 \ge -1\\ & x_1 \ge 2\\ & x_1,\ x_2 \ge 0\end{aligned}$$
+            <ul>
+              <li>🔍 $x_2 \ge 0$, so $|x_2| = x_2$. The absolute value disappears.</li>
+              <li>🔍 $x_3$ has no sign rule → it's a free variable (自由变量).</li>
+            </ul>
+            <ol class="n-steps">
+              <li><b>目标</b>: already $\max$ ✓; replace $|x_2|$ by $x_2$.</li>
+              <li><b>变量</b>: $x_3 = x_3^+ - x_3^-$, $\ x_3^+, x_3^- \ge 0$.</li>
+              <li><b>右边</b>: $x_1 + 2x_2 - x_3 \ge -1 \Rightarrow -x_1 - 2x_2 + x_3 \le 1$.</li>
+              <li><b>等式</b>: the three rows get $+s_1$, $+s_2$, $-s_3$.</li>
+            </ol>
+            $$\begin{aligned}\max\ \ & z = x_1 + 3x_2 + 2x_3^+ - 2x_3^-\\ \text{s.t.}\ \ & 2x_1 + x_2 + s_1 = 8\\ & -x_1 - 2x_2 + x_3^+ - x_3^- + s_2 = 1\\ & x_1 - s_3 = 2\\ & x_1, x_2, x_3^+, x_3^-, s_1, s_2, s_3 \ge 0\end{aligned}$$
+            <p>Check: max ✓ · equations ✓ · $b = (8, 1, 2) \ge 0$ ✓ · all variables $\ge 0$ ✓</p>
+
+            <h4>第3题：大 M 法和两阶段法 <span class="en">Big M and two-phase</span></h4>
+            $$\begin{aligned}\max\ \ & z = x_1 + 5x_2 - 2x_3\\ \text{s.t.}\ \ & x_1 + x_2 + x_3 = 8\\ & 2x_1 - x_2 - x_3 \le 1\\ & x_1, x_2, x_3 \ge 0\end{aligned}$$
+            <p>Row 1 is "=", so it needs an artificial variable $a$. Row 2 is "≤", so a slack $s$ is enough.</p>
+            <p><b>大 M 法</b> (max problem → $-Ma$):</p>
+            $$\begin{aligned}\max\ \ & z = x_1 + 5x_2 - 2x_3 + 0s - Ma\\ \text{s.t.}\ \ & x_1 + x_2 + x_3 + a = 8\\ & 2x_1 - x_2 - x_3 + s = 1\\ & x_1, x_2, x_3, s, a \ge 0\end{aligned}$$
+            <p><b>两阶段法</b>: phase 1 solves $\min\ w = a$ with the same constraints. If $w^* = 0$, delete $a$ and continue with $\max\ z = x_1 + 5x_2 - 2x_3$.</p>
+            <div class="callout answer"><p><b>供核对 For checking</b>: $x^* = (0, 8, 0)$, $\ z^* = 40$.</p></div>
+          </section>
+
+          <section class="n-sec" data-toc="④ 练习">
+            <h3><span class="n-badge">④</span>练习题 <span class="en">Practice (original problem)</span></h3>
+            <div class="practice-q">
+              <p>(1) 化成标准型 · Convert to standard form. (不用求解 · don't solve it)</p>
+              $$\begin{aligned}\min\ \ & z = 3x_1 - 2x_2 + x_3\\ \text{s.t.}\ \ & x_1 + x_2 - x_3 \le 6\\ & -2x_1 + x_2 + 3x_3 \ge -4\\ & x_1 + x_2 = -2\\ & x_1 \ge 0,\ x_2 \le 0,\ x_3 \text{ 无符号限制}\end{aligned}$$
+              <p>(2) 哪些行需要人工变量？写出大 M 法的目标函数。 · Which rows need an artificial variable? Write the Big M objective.</p>
+            </div>
+            <details class="solution">
+              <summary>查看答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                <h4>(1) 标准型</h4>
+                <ol class="n-steps">
+                  <li><b>目标</b>: $\min z \Rightarrow \max z' = -z$.</li>
+                  <li><b>变量</b>: $x_2 = -y_2$ ($y_2 \ge 0$), $\ x_3 = x_3^+ - x_3^-$. So $-z = -3x_1 - 2y_2 - x_3^+ + x_3^-$.</li>
+                  <li><b>右边</b>: row 2 has $b = -4$: multiply by −1 → $2x_1 - x_2 - 3x_3 \le 4$. Row 3 has $b = -2$: multiply by −1 → $-x_1 - x_2 = 2$.</li>
+                  <li><b>等式</b>: row 1 gets $+s_1$, row 2 (now "≤") gets $+s_2$. Row 3 is already an equation.</li>
+                </ol>
+                $$\begin{aligned}\max\ \ & z' = -3x_1 - 2y_2 - x_3^+ + x_3^-\\ \text{s.t.}\ \ & x_1 - y_2 - x_3^+ + x_3^- + s_1 = 6\\ & 2x_1 + y_2 - 3x_3^+ + 3x_3^- + s_2 = 4\\ & -x_1 + y_2 = 2\\ & x_1, y_2, x_3^+, x_3^-, s_1, s_2 \ge 0\end{aligned}$$
+                <p>At the end, $z^* = -z'^*$ (flip the value back).</p>
+                <h4>(2) 人工变量</h4>
+                <p>Row 1 has $s_1$ ✓. Row 2 was "≥", but after multiplying by −1 it became "≤", so $s_2$ works ✓ (a nice trap!). Only <b>row 3</b> (an equation) needs an artificial variable $a$:</p>
+                $$-x_1 + y_2 + a = 2,\qquad \max\ z' = -3x_1 - 2y_2 - x_3^+ + x_3^- + 0s_1 + 0s_2 - Ma$$
+              </div>
+            </details>
+          </section>
+        </article>
+
+        <!-- ===================================================== 03 SIMPLEX -->
+        <article class="notes" data-notes="simplex" hidden>
+          <section class="n-sec" data-toc="① 知识点">
+            <h3><span class="n-badge">①</span>知识点 <span class="en">Corners and the table</span></h3>
+
+            <h4>三个关键事实 <span class="en">Three key facts</span></h4>
+            <ol class="n-steps">
+              <li>可行域是凸多边形 <span class="en">The allowed region (可行域) is a convex polygon.</span></li>
+              <li>最优解一定可以在<b>顶点</b>取得 <span class="en">An optimum is always at a corner. Slide the line $z = c^Tx$ in the direction where $z$ grows; the last point it touches is a corner.</span></li>
+              <li>顶点 ⟷ <b>基可行解</b> <span class="en">Each corner is a basic feasible solution: set the non-basic variables to 0 and solve for the basic ones.</span></li>
+            </ol>
+            <p>So the simplex method never searches inside the region. It starts at a corner and walks along an edge to a better neighbor corner, again and again, until no neighbor is better.</p>
+
+            <h4>看懂单纯形表 <span class="en">Reading the simplex table</span></h4>
+            <ul>
+              <li>Each row has a <b>基变量</b> (basic variable) $X_B$, its objective coefficient $C_B$, and its value $b$. At the start the basis is the slack variables.</li>
+              <li>The bottom row holds the <b>检验数</b> (reduced costs): how much $z$ grows when $x_j$ increases by 1.</li>
+            </ul>
+            $$\sigma_j = c_j - \sum_i c_{B_i}\, a_{ij}$$
+            <div class="tbl-wrap"><table class="tbl">
+              <tr><th>⬆️ 入基 entering</th><td>the biggest positive $\sigma_j$: the steepest way uphill</td></tr>
+              <tr><th>🧱 出基 leaving</th><td>the smallest ratio $\theta_i = \dfrac{b_i}{a_{ie}}$, using only $a_{ie} \gt 0$: the first wall you hit</td></tr>
+              <tr><th>🎯 主元 pivot</th><td>where the entering column and the leaving row cross</td></tr>
+              <tr><th>🏁 最优 optimal</th><td>every $\sigma_j \le 0$ (max problem)</td></tr>
+            </table></div>
+          </section>
+
+          <section class="n-sec" data-toc="② 方法">
+            <h3><span class="n-badge">②</span>方法 <span class="en">The exam method</span></h3>
+            <ol class="n-steps">
+              <li><b>化标准型，写初始单纯形表</b><span class="en">The slack variables are the first basis.</span></li>
+              <li><b>算检验数 $\sigma_j$：全部 $\le 0$ → 最优，停</b><span class="en">If every σ is ≤ 0 (max problem), stop.</span></li>
+              <li><b>最大正 $\sigma_j$ 的变量入基</b><span class="en">The biggest positive σ enters.</span></li>
+              <li><b>最小比值 $\theta$ 的行出基（只除正数）</b><span class="en">The smallest ratio leaves. Only divide by positive numbers.</span></li>
+              <li><b>主元化 1，同列其余化 0 → 回到第 2 步</b><span class="en">Row operations around the pivot, then repeat.</span></li>
+            </ol>
+            <div class="callout warn">
+              <p><b>特殊情况 Special cases</b></p>
+              <ul>
+                <li>入基列<b>没有正数</b> → 目标<b>无界</b> (unbounded).</li>
+                <li>求 $\min$：先化成 $\max$.</li>
+                <li>📝 考试写清每张表 · write out every table.</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="n-sec" data-toc="③ 例题">
+            <h3><span class="n-badge">③</span>例题 <span class="en">课件例题 + 作业 第3章 第2题</span></h3>
+
+            <h4>例题①：课件例题 <span class="en">Example from the slides</span></h4>
+            $$\begin{aligned}\max\ \ & z = 50x_1 + 100x_2\\ \text{s.t.}\ \ & x_1 + x_2 \le 300,\quad 2x_1 + x_2 \le 400,\quad x_2 \le 250\\ & x_1, x_2 \ge 0\end{aligned}$$
+            <p><b>表 0</b> · corner $(0, 0)$. $x_2$ has the biggest σ (100) → enters. Ratios 300, 400, 250 → $s_3$ leaves. Pivot = 1.</p>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th colspan="3">$c_j$</th><th>50</th><th>100</th><th>0</th><th>0</th><th>0</th><th></th></tr>
+              <tr><th>$C_B$</th><th>$X_B$</th><th>$b$</th><th>$x_1$</th><th>$x_2$</th><th>$s_1$</th><th>$s_2$</th><th>$s_3$</th><th>$\theta$</th></tr>
+              <tr><td>0</td><td>$s_1$</td><td>300</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>300</td></tr>
+              <tr><td>0</td><td>$s_2$</td><td>400</td><td>2</td><td>1</td><td>0</td><td>1</td><td>0</td><td>400</td></tr>
+              <tr><td>0</td><td>$s_3$</td><td>250</td><td>0</td><td class="pivot">1</td><td>0</td><td>0</td><td>1</td><td class="hl">250</td></tr>
+              <tr class="sig"><td colspan="3">$\sigma_j$ · $z = 0$</td><td>50</td><td>100</td><td>0</td><td>0</td><td>0</td><td></td></tr>
+            </table></div>
+            <p><b>表 1</b> · $R_1 - R_3,\ R_2 - R_3$ · corner $(0, 250)$. Only $x_1$ has $\sigma \gt 0$ → enters. Ratios 50, 75 → $s_1$ leaves.</p>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th>$C_B$</th><th>$X_B$</th><th>$b$</th><th>$x_1$</th><th>$x_2$</th><th>$s_1$</th><th>$s_2$</th><th>$s_3$</th><th>$\theta$</th></tr>
+              <tr><td>0</td><td>$s_1$</td><td>50</td><td class="pivot">1</td><td>0</td><td>1</td><td>0</td><td>−1</td><td class="hl">50</td></tr>
+              <tr><td>0</td><td>$s_2$</td><td>150</td><td>2</td><td>0</td><td>0</td><td>1</td><td>−1</td><td>75</td></tr>
+              <tr><td>100</td><td>$x_2$</td><td>250</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td><td class="dim">–</td></tr>
+              <tr class="sig"><td colspan="3">$\sigma_j$ · $z = 25000$</td><td>50</td><td>0</td><td>0</td><td>0</td><td>−100</td><td></td></tr>
+            </table></div>
+            <p><b>表 2</b> · $R_2 - 2R_1$ · every $\sigma_j \le 0$ → optimal ✓</p>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th>$C_B$</th><th>$X_B$</th><th>$b$</th><th>$x_1$</th><th>$x_2$</th><th>$s_1$</th><th>$s_2$</th><th>$s_3$</th></tr>
+              <tr><td>50</td><td>$x_1$</td><td>50</td><td>1</td><td>0</td><td>1</td><td>0</td><td>−1</td></tr>
+              <tr><td>0</td><td>$s_2$</td><td>50</td><td>0</td><td>0</td><td>−2</td><td>1</td><td>1</td></tr>
+              <tr><td>100</td><td>$x_2$</td><td>250</td><td>0</td><td>1</td><td>0</td><td>0</td><td>1</td></tr>
+              <tr class="sig"><td colspan="3">$\sigma_j$ · $z = 27500$</td><td>0</td><td>0</td><td>−50</td><td>0</td><td>−50</td></tr>
+            </table></div>
+            <div class="callout answer">$$x_1^* = 50,\quad x_2^* = 250,\quad z^* = 50\cdot 50 + 100\cdot 250 = 27500$$</div>
+            <p class="tbl-note">The path was $(0,0) \to (0,250) \to (50,250)$: corner to corner, always uphill.</p>
+
+            <h4>例题②：作业 第3章 第2题（大 M 法） <span class="en">Homework with Big M</span></h4>
+            $$\begin{aligned}\max\ \ & z = 3x_1 - x_2 - x_3\\ \text{s.t.}\ \ & x_1 - 2x_2 + x_3 \le 11\\ & -4x_1 + x_2 + 2x_3 \ge 3\\ & -2x_1 + x_3 = 1,\quad x \ge 0\end{aligned}$$
+            <p>Row 2 is "≥" → surplus $s_2$ plus artificial $a_1$. Row 3 is "=" → artificial $a_2$. Penalty $-M$ on each:</p>
+            $$\begin{aligned}\max\ \ & z = 3x_1 - x_2 - x_3 - Ma_1 - Ma_2\\ \text{s.t.}\ \ & x_1 - 2x_2 + x_3 + s_1 = 11\\ & -4x_1 + x_2 + 2x_3 - s_2 + a_1 = 3\\ & -2x_1 + x_3 + a_2 = 1\end{aligned}$$
+            <div class="callout tip"><p>💡 <b>比较含 $M$ 的数</b>：先看 $M$ 的系数 ($M$ is huge). For example $-1 + 3M \gt -1 + M \gt 3 - 6M$.</p></div>
+
+            <p><b>表 0</b> · $x_3$ has the biggest σ ($-1 + 3M$) → enters. Ratios $11, \tfrac32, 1$ → $a_2$ leaves.</p>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th colspan="3">$c_j$</th><th>3</th><th>−1</th><th>−1</th><th>0</th><th>0</th><th>$-M$</th><th>$-M$</th><th></th></tr>
+              <tr><th>$C_B$</th><th>$X_B$</th><th>$b$</th><th>$x_1$</th><th>$x_2$</th><th>$x_3$</th><th>$s_1$</th><th>$s_2$</th><th>$a_1$</th><th>$a_2$</th><th>$\theta$</th></tr>
+              <tr><td>0</td><td>$s_1$</td><td>11</td><td>1</td><td>−2</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>11</td></tr>
+              <tr><td>$-M$</td><td>$a_1$</td><td>3</td><td>−4</td><td>1</td><td>2</td><td>0</td><td>−1</td><td>1</td><td>0</td><td>$\tfrac32$</td></tr>
+              <tr><td>$-M$</td><td>$a_2$</td><td>1</td><td>−2</td><td>0</td><td class="pivot">1</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="hl">1</td></tr>
+              <tr class="sig"><td colspan="3">$\sigma_j$ · $z = -4M$</td><td>$3-6M$</td><td>$-1+M$</td><td>$-1+3M$</td><td>0</td><td>$-M$</td><td>0</td><td>0</td><td></td></tr>
+            </table></div>
+            <p><b>表 1</b> · $R_1 - R_3,\ R_2 - 2R_3$ · $x_2$ has the biggest σ ($-1 + M$) → enters. Only one positive entry → $a_1$ leaves.</p>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th>$C_B$</th><th>$X_B$</th><th>$b$</th><th>$x_1$</th><th>$x_2$</th><th>$x_3$</th><th>$s_1$</th><th>$s_2$</th><th>$a_1$</th><th>$a_2$</th><th>$\theta$</th></tr>
+              <tr><td>0</td><td>$s_1$</td><td>10</td><td>3</td><td>−2</td><td>0</td><td>1</td><td>0</td><td>0</td><td>−1</td><td class="dim">–</td></tr>
+              <tr><td>$-M$</td><td>$a_1$</td><td>1</td><td>0</td><td class="pivot">1</td><td>0</td><td>0</td><td>−1</td><td>1</td><td>−2</td><td class="hl">1</td></tr>
+              <tr><td>−1</td><td>$x_3$</td><td>1</td><td>−2</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="dim">–</td></tr>
+              <tr class="sig"><td colspan="3">$\sigma_j$ · $z = -1-M$</td><td>1</td><td>$-1+M$</td><td>0</td><td>0</td><td>$-M$</td><td>0</td><td>$1-3M$</td><td></td></tr>
+            </table></div>
+            <p><b>表 2</b> · $R_1 + 2R_2$ · both artificial variables are out ✓. $x_1$ has $\sigma = 1$ → enters. Only $s_1$'s row is positive: $\theta = 12/3 = 4$ → $s_1$ leaves, pivot 3.</p>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th>$C_B$</th><th>$X_B$</th><th>$b$</th><th>$x_1$</th><th>$x_2$</th><th>$x_3$</th><th>$s_1$</th><th>$s_2$</th><th>$a_1$</th><th>$a_2$</th><th>$\theta$</th></tr>
+              <tr><td>0</td><td>$s_1$</td><td>12</td><td class="pivot">3</td><td>0</td><td>0</td><td>1</td><td>−2</td><td>2</td><td>−5</td><td class="hl">4</td></tr>
+              <tr><td>−1</td><td>$x_2$</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>−1</td><td>1</td><td>−2</td><td class="dim">–</td></tr>
+              <tr><td>−1</td><td>$x_3$</td><td>1</td><td>−2</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="dim">–</td></tr>
+              <tr class="sig"><td colspan="3">$\sigma_j$ · $z = -2$</td><td>1</td><td>0</td><td>0</td><td>0</td><td>−1</td><td>$1-M$</td><td>$-1-M$</td><td></td></tr>
+            </table></div>
+            <p><b>表 3</b> · $R_1 \div 3,\ R_3 + 2R_1$ · every $\sigma_j \le 0$ → optimal ✓</p>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th>$C_B$</th><th>$X_B$</th><th>$b$</th><th>$x_1$</th><th>$x_2$</th><th>$x_3$</th><th>$s_1$</th><th>$s_2$</th><th>$a_1$</th><th>$a_2$</th></tr>
+              <tr><td>3</td><td>$x_1$</td><td>4</td><td>1</td><td>0</td><td>0</td><td>$\tfrac13$</td><td>$-\tfrac23$</td><td>$\tfrac23$</td><td>$-\tfrac53$</td></tr>
+              <tr><td>−1</td><td>$x_2$</td><td>1</td><td>0</td><td>1</td><td>0</td><td>0</td><td>−1</td><td>1</td><td>−2</td></tr>
+              <tr><td>−1</td><td>$x_3$</td><td>9</td><td>0</td><td>0</td><td>1</td><td>$\tfrac23$</td><td>$-\tfrac43$</td><td>$\tfrac43$</td><td>$-\tfrac73$</td></tr>
+              <tr class="sig"><td colspan="3">$\sigma_j$ · $z = 2$</td><td>0</td><td>0</td><td>0</td><td>$-\tfrac13$</td><td>$-\tfrac13$</td><td>$\tfrac13-M$</td><td>$\tfrac23-M$</td></tr>
+            </table></div>
+            <div class="callout answer">$$x^* = (4,\,1,\,9)^T,\qquad z^* = 3\cdot 4 - 1 - 9 = 2,\qquad a_1 = a_2 = 0\ \checkmark$$</div>
+            <p class="tbl-note">Both artificial variables are 0, so this really solves the original problem.</p>
+          </section>
+
+          <section class="n-sec" data-toc="④ 练习">
+            <h3><span class="n-badge">④</span>练习题 <span class="en">Practice (original problem)</span></h3>
+            <div class="practice-q">
+              <p>用单纯形法求解，写出每张表 · Solve with the simplex method and write every table:</p>
+              $$\begin{aligned}\max\ \ & z = 3x_1 + 2x_2\\ \text{s.t.}\ \ & x_1 + x_2 \le 5\\ & x_1 + 3x_2 \le 9\\ & x_1 \le 4\\ & x_1, x_2 \ge 0\end{aligned}$$
+            </div>
+            <details class="solution">
+              <summary>查看答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                <p><b>表 0</b> · $x_1$ has the biggest σ (3) → enters. Ratios $5, 9, 4$ → $s_3$ leaves.</p>
+                <div class="tbl-wrap"><table class="tbl tnum">
+                  <tr><th colspan="3">$c_j$</th><th>3</th><th>2</th><th>0</th><th>0</th><th>0</th><th></th></tr>
+                  <tr><th>$C_B$</th><th>$X_B$</th><th>$b$</th><th>$x_1$</th><th>$x_2$</th><th>$s_1$</th><th>$s_2$</th><th>$s_3$</th><th>$\theta$</th></tr>
+                  <tr><td>0</td><td>$s_1$</td><td>5</td><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>5</td></tr>
+                  <tr><td>0</td><td>$s_2$</td><td>9</td><td>1</td><td>3</td><td>0</td><td>1</td><td>0</td><td>9</td></tr>
+                  <tr><td>0</td><td>$s_3$</td><td>4</td><td class="pivot">1</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="hl">4</td></tr>
+                  <tr class="sig"><td colspan="3">$\sigma_j$ · $z = 0$</td><td>3</td><td>2</td><td>0</td><td>0</td><td>0</td><td></td></tr>
+                </table></div>
+                <p><b>表 1</b> · $R_1 - R_3,\ R_2 - R_3$ · $x_2$ has $\sigma = 2$ → enters. Ratios $1, \tfrac53$ → $s_1$ leaves.</p>
+                <div class="tbl-wrap"><table class="tbl tnum">
+                  <tr><th>$C_B$</th><th>$X_B$</th><th>$b$</th><th>$x_1$</th><th>$x_2$</th><th>$s_1$</th><th>$s_2$</th><th>$s_3$</th><th>$\theta$</th></tr>
+                  <tr><td>0</td><td>$s_1$</td><td>1</td><td>0</td><td class="pivot">1</td><td>1</td><td>0</td><td>−1</td><td class="hl">1</td></tr>
+                  <tr><td>0</td><td>$s_2$</td><td>5</td><td>0</td><td>3</td><td>0</td><td>1</td><td>−1</td><td>$\tfrac53$</td></tr>
+                  <tr><td>3</td><td>$x_1$</td><td>4</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td><td class="dim">–</td></tr>
+                  <tr class="sig"><td colspan="3">$\sigma_j$ · $z = 12$</td><td>0</td><td>2</td><td>0</td><td>0</td><td>−3</td><td></td></tr>
+                </table></div>
+                <p><b>表 2</b> · $R_2 - 3R_1$ · every $\sigma_j \le 0$ → optimal ✓</p>
+                <div class="tbl-wrap"><table class="tbl tnum">
+                  <tr><th>$C_B$</th><th>$X_B$</th><th>$b$</th><th>$x_1$</th><th>$x_2$</th><th>$s_1$</th><th>$s_2$</th><th>$s_3$</th></tr>
+                  <tr><td>2</td><td>$x_2$</td><td>1</td><td>0</td><td>1</td><td>1</td><td>0</td><td>−1</td></tr>
+                  <tr><td>0</td><td>$s_2$</td><td>2</td><td>0</td><td>0</td><td>−3</td><td>1</td><td>2</td></tr>
+                  <tr><td>3</td><td>$x_1$</td><td>4</td><td>1</td><td>0</td><td>0</td><td>0</td><td>1</td></tr>
+                  <tr class="sig"><td colspan="3">$\sigma_j$ · $z = 14$</td><td>0</td><td>0</td><td>−2</td><td>0</td><td>−1</td></tr>
+                </table></div>
+                <div class="callout answer">$$x_1^* = 4,\quad x_2^* = 1,\quad z^* = 3\cdot 4 + 2\cdot 1 = 14$$</div>
+                <p class="tbl-note">Check with a picture: the corners are $(0,0), (4,0), (4,1), (3,2), (0,3)$ with $z = 0, 12, 14, 13, 6$. The best is $(4,1)$ ✓</p>
+              </div>
+            </details>
+          </section>
+
+          <section class="n-sec" data-toc="⑤ 本章作业">
+            <h3><span class="n-badge">⑤</span>第3章其他作业 <span class="en">More homework from chapter 3</span></h3>
+            <p class="tbl-note">第1、3题在 02 线性规划标准型 ③；第2题就是上面的例题②。下面是第4题。 Q1 and Q3 are in video 02; Q2 is example ② above.</p>
+
+            <h4>第4题 原始-对偶内点法的基本思路 <span class="en">Primal-dual interior point method</span></h4>
+            <details class="solution">
+              <summary>查看参考答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                <p>Take the LP and its dual (对偶问题):</p>
+                $$\text{原问题: } \min\ c^Tx\ \ \text{s.t. } Ax = b,\ x \ge 0 \qquad \text{对偶: } \max\ b^Ty\ \ \text{s.t. } A^Ty + s = c,\ s \ge 0$$
+                <p>Optimality (KKT) conditions:</p>
+                $$Ax = b,\qquad A^Ty + s = c,\qquad x_i s_i = 0\ (i = 1,\dots,n),\qquad x, s \ge 0$$
+                <ol class="n-steps">
+                  <li><b>从内部出发</b><span class="en">Start from an interior point with $x \gt 0$, $s \gt 0$ (strictly inside, not on the boundary).</span></li>
+                  <li><b>放松互补条件</b>：$x_i s_i = \mu\ (\mu \gt 0)$<span class="en">As $\mu$ changes, these solutions form the central path (中心路径). When $\mu \to 0$ it leads to the optimum.</span></li>
+                  <li><b>牛顿法求方向</b><span class="en">Apply one Newton step to the relaxed system to get $(\Delta x, \Delta y, \Delta s)$. Primal $x$ and dual $(y, s)$ are updated together; that's why it's called 原始-对偶.</span></li>
+                  <li><b>选步长保持 $x, s \gt 0$</b><span class="en">Take a step that keeps every $x_i$ and $s_i$ positive, so we stay inside.</span></li>
+                  <li><b>减小 $\mu$，重复</b><span class="en">Shrink $\mu$ (e.g. $\mu = \sigma\, x^Ts/n$, $0 \lt \sigma \lt 1$) and repeat until the duality gap $x^Ts \lt \varepsilon$.</span></li>
+                </ol>
+                <p><b>和单纯形法比较</b>：单纯形法沿可行域<b>边界的顶点</b>走；内点法从<b>内部</b>穿过去逼近最优解，迭代次数少，是多项式时间算法，适合大规模问题. The simplex method walks along corners on the boundary; the interior point method cuts through the inside.</p>
+              </div>
+            </details>
+          </section>
+        </article>
+
+        <!-- ===================================================== 04 MAX FLOW -->
+        <article class="notes" data-notes="max-flow" hidden>
+          <section class="n-sec" data-toc="① 知识点">
+            <h3><span class="n-badge">①</span>知识点 <span class="en">Pipes, paths and cuts</span></h3>
+
+            <h4>容量网络与可行流 <span class="en">Capacity network and feasible flow</span></h4>
+            <p>Think of oil pipes. Oil enters at the <b>源点</b> $S$ (source) and leaves at the <b>汇点</b> $T$ (sink). The number on each arc is its <b>容量</b> $c$ (capacity). The amount we actually send is the <b>流量</b> $f$ (flow). A flow is a <b>可行流</b> (feasible flow) when:</p>
+            <ol class="n-steps">
+              <li><b>容量限制</b> $\ 0 \le f(u,v) \le c(u,v)$<span class="en">No pipe carries more than its capacity.</span></li>
+              <li><b>流量守恒</b> · 流入 = 流出<span class="en">At every middle station, what flows in must flow out.</span></li>
+            </ol>
+            <p>Goal: the <b>最大流</b> (maximum flow), the most oil from $S$ to $T$.</p>
+
+            <h4>增广路径与瓶颈 <span class="en">Augmenting paths and bottlenecks</span></h4>
+            <p>An <b>增广路径</b> (augmenting path) is a route from $S$ to $T$ where every arc still has room. We can push only as much as the narrowest arc allows: the <b>瓶颈</b> (bottleneck).</p>
+            $$\Delta = \min(\text{每段剩余容量}),\qquad \text{e.g. } \min(8,\,4,\,6) = 4$$
+
+            <h4>残留网络与反向弧 <span class="en">Residual network and reverse arcs</span></h4>
+            <p>The <b>残留网络</b> (residual network) shows how much we can still change. If an arc has capacity 8 and flow 3, we can add 5 more forward, and we can also undo the 3 we sent. That "undo" is a <b>反向弧</b> (reverse arc). Pushing along a reverse arc <b>subtracts</b> flow from the original arc.</p>
+            <div class="callout tip"><p><b>增广路定理</b>: 残留网络中没有 $S \to T$ 的路径 ⟺ 当前流是最大流. A flow is maximum exactly when no augmenting path is left.</p></div>
+
+            <h4>割与最大流最小割定理 <span class="en">Cuts and the max-flow min-cut theorem</span></h4>
+            <p>A <b>割</b> (cut) splits the stations into two groups: one with $S$, one with $T$. Its capacity is the sum of the arcs going <b>from the S side to the T side</b> only:</p>
+            $$c(S, T) = \sum_{u \in S\text{ 侧},\ v \in T\text{ 侧}} c(u, v)$$
+            <p>Every drop of oil must cross the cut, so <b>any flow ≤ any cut</b>. The theorem says the best ones are equal:</p>
+            <div class="callout answer"><p style="text-align:center"><b>最大流 = 最小割</b> · max flow = min cut</p></div>
+            <p>So if you find a flow and a cut with the same value, you have proved both are optimal.</p>
+          </section>
+
+          <section class="n-sec" data-toc="② 方法">
+            <h3><span class="n-badge">②</span>方法 <span class="en">The exam method</span></h3>
+            <ol class="n-steps">
+              <li><b>从零流开始</b><span class="en">Start with zero flow on every arc.</span></li>
+              <li><b>找增广路径，写出每段剩余容量</b><span class="en">Find an S → T path with room; write each leftover capacity.</span></li>
+              <li><b>取最小值 $\Delta$（瓶颈），沿路径增加 $\Delta$</b><span class="en">Push the bottleneck along the whole path.</span></li>
+              <li><b>重复，直到没有增广路径</b><span class="en">Repeat until no augmenting path is left.</span></li>
+              <li><b>写最小割验证 + 每条弧的最终流量</b><span class="en">From S, mark every station you can still reach through arcs with room. Those stations form the S side of a minimum cut. Check that the cut equals the flow.</span></li>
+            </ol>
+            <div class="callout warn">
+              <p><b>易错点 Common mistakes</b></p>
+              <ul>
+                <li>✗ 只写最后的数字 · writing only the final number</li>
+                <li>✗ 割里加上反方向的弧 · counting arcs that go from the T side back to the S side</li>
+                <li>✓ 用反向弧时，原弧流量要<b>减</b> · a reverse arc subtracts flow</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="n-sec" data-toc="③ 例题">
+            <h3><span class="n-badge">③</span>例题 <span class="en">作业 第5章 第2题 · 输油管道</span></h3>
+            <p>输油管道网络，$S$ 起点，$T$ 终点，边上数字为最大输油能力（t/h）。求最大输油量。</p>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th>弧 arc</th><th>容量 $c$</th><th>最终流量 $f$</th></tr>
+              <tr><td>$S \to V_1$</td><td>10</td><td>9</td></tr>
+              <tr><td>$S \to V_2$</td><td>18</td><td>10</td></tr>
+              <tr><td>$V_1 \to V_2$</td><td>5</td><td>0</td></tr>
+              <tr><td>$V_1 \to V_3$</td><td>12</td><td>9</td></tr>
+              <tr><td>$V_1 \to V_4$</td><td>8</td><td>0</td></tr>
+              <tr><td>$V_2 \to V_4$</td><td>11</td><td>10</td></tr>
+              <tr><td>$V_4 \to V_3$</td><td>6</td><td>0</td></tr>
+              <tr><td>$V_3 \to T$</td><td>9</td><td class="hl">9 饱和</td></tr>
+              <tr><td>$V_4 \to T$</td><td>10</td><td class="hl">10 饱和</td></tr>
+            </table></div>
+
+            <h4>增广过程 <span class="en">Augmenting rounds</span></h4>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th>轮</th><th>增广路径</th><th>剩余容量</th><th>$\Delta$</th><th>总流量</th></tr>
+              <tr><td>1</td><td>$S \to V_1 \to V_3 \to T$</td><td>10, 12, 9</td><td>9</td><td>9</td></tr>
+              <tr><td>2</td><td>$S \to V_2 \to V_4 \to T$</td><td>18, 11, 10</td><td>10</td><td>19</td></tr>
+              <tr><td>3</td><td>无 none</td><td>–</td><td>–</td><td class="ok">19 ✓</td></tr>
+            </table></div>
+            <p>Why does it stop? Every route into $T$ must use $V_3 \to T$ or $V_4 \to T$, and both are full (饱和).</p>
+
+            <h4>最小割验证 <span class="en">Check with the minimum cut</span></h4>
+            <p>From $S$, follow arcs that still have room: we reach $V_1, V_2, V_3, V_4$, but never $T$. So the minimum cut is</p>
+            $$\{S, V_1, V_2, V_3, V_4\}\ \big|\ \{T\},\qquad c = 9 + 10 = 19 = \text{流量}\ \checkmark$$
+            <p class="tbl-note">Compare: the cut around $S$ is $10 + 18 = 28$. Every cut is an upper bound; the smallest one is 19.</p>
+            <svg class="net" viewBox="0 0 1030 610" role="img" aria-label="输油管道网络：边上是 流量/容量">
+<defs><marker id="ar-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#A9A394"/></marker><marker id="ar-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#E07A1F"/></marker></defs>
+<line x1="885" y1="30" x2="885" y2="555" stroke="#D64541" stroke-width="4" stroke-dasharray="14 10"/>
+<text x="885" y="592" text-anchor="middle" fill="#D64541" font-size="24" font-weight="700">最小割 min cut = 19</text>
+<line x1="117" y1="276" x2="298" y2="118" stroke="#E07A1F" stroke-width="7" stroke-linecap="round" marker-end="url(#ar-o)"/>
+<text x="190" y="181" text-anchor="middle" font-size="26" font-weight="700" fill="#B4601A">9/10</text>
+<line x1="117" y1="324" x2="298" y2="482" stroke="#E07A1F" stroke-width="7" stroke-linecap="round" marker-end="url(#ar-o)"/>
+<text x="190" y="437" text-anchor="middle" font-size="26" font-weight="700" fill="#B4601A">10/18</text>
+<line x1="330" y1="126" x2="330" y2="468" stroke="#C9C2B2" stroke-width="5" stroke-linecap="round" marker-end="url(#ar-g)"/>
+<text x="300" y="309" text-anchor="middle" font-size="26" font-weight="700" fill="#6B7385">0/5</text>
+<line x1="366" y1="90" x2="658" y2="90" stroke="#E07A1F" stroke-width="7" stroke-linecap="round" marker-end="url(#ar-o)"/>
+<text x="515" y="69" text-anchor="middle" font-size="26" font-weight="700" fill="#B4601A">9/12</text>
+<line x1="354" y1="117" x2="672" y2="478" stroke="#C9C2B2" stroke-width="5" stroke-linecap="round" marker-end="url(#ar-g)"/>
+<text x="538" y="289" text-anchor="middle" font-size="26" font-weight="700" fill="#6B7385">0/8</text>
+<line x1="366" y1="510" x2="658" y2="510" stroke="#E07A1F" stroke-width="7" stroke-linecap="round" marker-end="url(#ar-o)"/>
+<text x="515" y="549" text-anchor="middle" font-size="26" font-weight="700" fill="#B4601A">10/11</text>
+<line x1="700" y1="474" x2="700" y2="132" stroke="#C9C2B2" stroke-width="5" stroke-linecap="round" marker-end="url(#ar-g)"/>
+<text x="670" y="309" text-anchor="middle" font-size="26" font-weight="700" fill="#6B7385">0/6</text>
+<line x1="727" y1="114" x2="908" y2="272" stroke="#E07A1F" stroke-width="9" stroke-linecap="round" marker-end="url(#ar-o)"/>
+<text x="840" y="181" text-anchor="middle" font-size="26" font-weight="700" fill="#B4601A">9/9</text>
+<line x1="727" y1="486" x2="908" y2="328" stroke="#E07A1F" stroke-width="9" stroke-linecap="round" marker-end="url(#ar-o)"/>
+<text x="840" y="437" text-anchor="middle" font-size="26" font-weight="700" fill="#B4601A">10/10</text>
+<circle cx="90" cy="300" r="36" fill="#FFF6E6" stroke="#1E2A44" stroke-width="3"/>
+<text x="90" y="309" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">S</text>
+<circle cx="330" cy="90" r="36" fill="#fff" stroke="#1E2A44" stroke-width="3"/>
+<text x="330" y="99" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">V<tspan font-size="18" dy="6">1</tspan></text>
+<circle cx="330" cy="510" r="36" fill="#fff" stroke="#1E2A44" stroke-width="3"/>
+<text x="330" y="519" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">V<tspan font-size="18" dy="6">2</tspan></text>
+<circle cx="700" cy="90" r="36" fill="#fff" stroke="#1E2A44" stroke-width="3"/>
+<text x="700" y="99" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">V<tspan font-size="18" dy="6">3</tspan></text>
+<circle cx="700" cy="510" r="36" fill="#fff" stroke="#1E2A44" stroke-width="3"/>
+<text x="700" y="519" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">V<tspan font-size="18" dy="6">4</tspan></text>
+<circle cx="940" cy="300" r="36" fill="#FFF6E6" stroke="#1E2A44" stroke-width="3"/>
+<text x="940" y="309" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">T</text>
+</svg>
+            <p class="tbl-note" style="text-align:center">边上是 流量/容量 · each arc shows flow / capacity</p>
+            <div class="callout answer"><p><b>答案</b>：最大输油量 <b>19 t/h</b>. Other flow arrangements can also reach 19, but the maximum value is always 19.</p></div>
+          </section>
+
+          <section class="n-sec" data-toc="④ 练习">
+            <h3><span class="n-badge">④</span>练习题 <span class="en">Practice (original problem)</span></h3>
+            <div class="practice-q">
+              <p>求 $S$ 到 $T$ 的最大流，并写出最小割 · Find the maximum flow from $S$ to $T$ and a minimum cut. (边上数字为容量 · numbers are capacities)</p>
+              <svg class="net" viewBox="0 0 1030 600" role="img" aria-label="练习题网络：边上数字是容量">
+<defs><marker id="ar-p" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2F5DA8"/></marker></defs>
+<line x1="117" y1="276" x2="298" y2="118" stroke="#2F5DA8" stroke-width="5" stroke-linecap="round" marker-end="url(#ar-p)"/>
+<text x="192" y="184" text-anchor="middle" font-size="30" font-weight="800" fill="#1E2A44">6</text>
+<line x1="117" y1="324" x2="298" y2="482" stroke="#2F5DA8" stroke-width="5" stroke-linecap="round" marker-end="url(#ar-p)"/>
+<text x="192" y="436" text-anchor="middle" font-size="30" font-weight="800" fill="#1E2A44">7</text>
+<line x1="330" y1="126" x2="330" y2="468" stroke="#2F5DA8" stroke-width="5" stroke-linecap="round" marker-end="url(#ar-p)"/>
+<text x="302" y="310" text-anchor="middle" font-size="30" font-weight="800" fill="#1E2A44">3</text>
+<line x1="366" y1="90" x2="658" y2="90" stroke="#2F5DA8" stroke-width="5" stroke-linecap="round" marker-end="url(#ar-p)"/>
+<text x="515" y="72" text-anchor="middle" font-size="30" font-weight="800" fill="#1E2A44">4</text>
+<line x1="366" y1="510" x2="658" y2="510" stroke="#2F5DA8" stroke-width="5" stroke-linecap="round" marker-end="url(#ar-p)"/>
+<text x="515" y="548" text-anchor="middle" font-size="30" font-weight="800" fill="#1E2A44">5</text>
+<line x1="700" y1="474" x2="700" y2="132" stroke="#2F5DA8" stroke-width="5" stroke-linecap="round" marker-end="url(#ar-p)"/>
+<text x="672" y="310" text-anchor="middle" font-size="30" font-weight="800" fill="#1E2A44">3</text>
+<line x1="727" y1="114" x2="908" y2="272" stroke="#2F5DA8" stroke-width="5" stroke-linecap="round" marker-end="url(#ar-p)"/>
+<text x="838" y="184" text-anchor="middle" font-size="30" font-weight="800" fill="#1E2A44">8</text>
+<line x1="727" y1="486" x2="908" y2="328" stroke="#2F5DA8" stroke-width="5" stroke-linecap="round" marker-end="url(#ar-p)"/>
+<text x="838" y="436" text-anchor="middle" font-size="30" font-weight="800" fill="#1E2A44">4</text>
+<circle cx="90" cy="300" r="36" fill="#FFF6E6" stroke="#1E2A44" stroke-width="3"/>
+<text x="90" y="309" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">S</text>
+<circle cx="330" cy="90" r="36" fill="#fff" stroke="#1E2A44" stroke-width="3"/>
+<text x="330" y="99" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">A</text>
+<circle cx="330" cy="510" r="36" fill="#fff" stroke="#1E2A44" stroke-width="3"/>
+<text x="330" y="519" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">B</text>
+<circle cx="700" cy="90" r="36" fill="#fff" stroke="#1E2A44" stroke-width="3"/>
+<text x="700" y="99" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">C</text>
+<circle cx="700" cy="510" r="36" fill="#fff" stroke="#1E2A44" stroke-width="3"/>
+<text x="700" y="519" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">D</text>
+<circle cx="940" cy="300" r="36" fill="#FFF6E6" stroke="#1E2A44" stroke-width="3"/>
+<text x="940" y="309" text-anchor="middle" font-size="26" font-weight="800" fill="#1E2A44">T</text>
+</svg>
+            </div>
+            <details class="solution">
+              <summary>查看答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                <h4>增广过程</h4>
+                <div class="tbl-wrap"><table class="tbl tnum">
+                  <tr><th>轮</th><th>增广路径</th><th>剩余容量</th><th>$\Delta$</th><th>总流量</th></tr>
+                  <tr><td>1</td><td>$S \to A \to C \to T$</td><td>6, 4, 8</td><td>4</td><td>4</td></tr>
+                  <tr><td>2</td><td>$S \to B \to D \to T$</td><td>7, 5, 4</td><td>4</td><td>8</td></tr>
+                  <tr><td>3</td><td>$S \to B \to D \to C \to T$</td><td>3, 1, 3, 4</td><td>1</td><td>9</td></tr>
+                  <tr><td>4</td><td>无 none</td><td>–</td><td>–</td><td class="ok">9 ✓</td></tr>
+                </table></div>
+                <p class="tbl-note">You may find the paths in a different order. The final value is still 9.</p>
+                <h4>最小割</h4>
+                <p>After round 3, $A \to C$ (4/4) and $B \to D$ (5/5) are full. From $S$ we can still reach only $A$ and $B$. So the minimum cut is</p>
+                $$\{S, A, B\}\ \big|\ \{C, D, T\},\qquad c = c(A,C) + c(B,D) = 4 + 5 = 9\ \checkmark$$
+                <p class="tbl-note">$A \to B$ is inside the S side, so it doesn't count. Note the minimum cut is in the middle this time, not next to $T$ (the cut around $T$ is $8 + 4 = 12$).</p>
+                <div class="tbl-wrap"><table class="tbl tnum">
+                  <tr><th>弧</th><th>$S{\to}A$</th><th>$S{\to}B$</th><th>$A{\to}B$</th><th>$A{\to}C$</th><th>$B{\to}D$</th><th>$D{\to}C$</th><th>$C{\to}T$</th><th>$D{\to}T$</th></tr>
+                  <tr><th>流量/容量</th><td>4/6</td><td>5/7</td><td>0/3</td><td class="hl">4/4</td><td class="hl">5/5</td><td>1/3</td><td>5/8</td><td class="hl">4/4</td></tr>
+                </table></div>
+                <div class="callout answer"><p><b>答案</b>：最大流 = 最小割 = <b>9</b>.</p></div>
+              </div>
+            </details>
+          </section>
+
+          <section class="n-sec" data-toc="⑤ 本章作业">
+            <h3><span class="n-badge">⑤</span>第5章其他作业 <span class="en">More homework from chapter 5</span></h3>
+            <p class="tbl-note">第2题（输油管道）就是上面的 ③ 例题。下面是第1题。 Q2 is the worked example in ③.</p>
+
+            <h4>第1题 邻接矩阵和关联矩阵 <span class="en">Adjacency and incidence matrices</span></h4>
+            <div class="practice-q">
+              <p>请给出图1中无向赋权图 $G$ 的邻接矩阵和关联矩阵。 Edges of $G$ (边和权):</p>
+              <p>$v_1v_2$: 3, $\ v_1v_3$: 10, $\ v_1v_4$: 8, $\ v_2v_3$: 6, $\ v_3v_4$: 4, $\ v_3v_5$: 6, $\ v_4v_5$: 5</p>
+            </div>
+            <details class="solution">
+              <summary>查看解答 <span class="en">Show solution</span></summary>
+              <div class="solution-body">
+                <p><b>邻接矩阵</b> (点对点, rows and columns are vertices). Because $G$ is weighted (赋权图), write the weight $w_{ij}$ if $v_i v_j$ is an edge, otherwise 0:</p>
+                <div class="tbl-wrap"><table class="tbl tnum">
+                  <tr><th></th><th>$v_1$</th><th>$v_2$</th><th>$v_3$</th><th>$v_4$</th><th>$v_5$</th></tr>
+                  <tr><th>$v_1$</th><td>0</td><td>3</td><td>10</td><td>8</td><td>0</td></tr>
+                  <tr><th>$v_2$</th><td>3</td><td>0</td><td>6</td><td>0</td><td>0</td></tr>
+                  <tr><th>$v_3$</th><td>10</td><td>6</td><td>0</td><td>4</td><td>6</td></tr>
+                  <tr><th>$v_4$</th><td>8</td><td>0</td><td>4</td><td>0</td><td>5</td></tr>
+                  <tr><th>$v_5$</th><td>0</td><td>0</td><td>6</td><td>5</td><td>0</td></tr>
+                </table></div>
+                <p class="tbl-note">It is symmetric because $G$ is undirected. If the question only asks which vertices are connected, write 1 instead of each weight.</p>
+                <p><b>关联矩阵</b> (点对边, rows are vertices, columns are edges). Number the edges $e_1, \dots, e_7$. Write 1 if the vertex is an end of the edge, otherwise 0:</p>
+                <div class="tbl-wrap"><table class="tbl tnum">
+                  <tr><th></th><th>$e_1$<br><span class="en">$v_1v_2$ (3)</span></th><th>$e_2$<br><span class="en">$v_1v_3$ (10)</span></th><th>$e_3$<br><span class="en">$v_1v_4$ (8)</span></th><th>$e_4$<br><span class="en">$v_2v_3$ (6)</span></th><th>$e_5$<br><span class="en">$v_3v_4$ (4)</span></th><th>$e_6$<br><span class="en">$v_3v_5$ (6)</span></th><th>$e_7$<br><span class="en">$v_4v_5$ (5)</span></th><th>度</th></tr>
+                  <tr><th>$v_1$</th><td>1</td><td>1</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>3</td></tr>
+                  <tr><th>$v_2$</th><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td><td>0</td><td>0</td><td>2</td></tr>
+                  <tr><th>$v_3$</th><td>0</td><td>1</td><td>0</td><td>1</td><td>1</td><td>1</td><td>0</td><td>4</td></tr>
+                  <tr><th>$v_4$</th><td>0</td><td>0</td><td>1</td><td>0</td><td>1</td><td>0</td><td>1</td><td>3</td></tr>
+                  <tr><th>$v_5$</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td>1</td><td>1</td><td>2</td></tr>
+                </table></div>
+                <div class="callout tip"><p>✅ <b>自查</b>: every column has exactly two 1s (one edge, two ends). Row sums are the degrees (度): $3 + 2 + 4 + 3 + 2 = 14 = 2 \times 7$ edges ✓</p></div>
+              </div>
+            </details>
+          </section>
+        </article>
+
+        <!-- ===================================================== 05 0-1 INTEGER PROGRAMMING -->
+        <article class="notes" data-notes="integer-01" hidden>
+          <section class="n-sec" data-toc="① 知识点">
+            <h3><span class="n-badge">①</span>知识点 <span class="en">Switches, and words → math</span></h3>
+
+            <h4>0-1 变量 = 开关 <span class="en">A 0-1 variable is a switch</span></h4>
+            <p>In <b>整数规划</b> (integer programming) some variables must be whole numbers. The most useful kind is a 0-1 variable: $x = 1$ means yes (选 / 做), $x = 0$ means no (不选 / 不做).</p>
+
+            <h4>翻译词典 <span class="en">Dictionary: words → math</span></h4>
+            <div class="tbl-wrap"><table class="tbl">
+              <tr><th>题目说</th><th>写成</th><th></th></tr>
+              <tr><td>"是否选择"</td><td>$x \in \{0, 1\}$</td><td class="en">yes / no</td></tr>
+              <tr><td>"恰好一个"</td><td>$\sum x = 1$</td><td class="en">exactly one</td></tr>
+              <tr><td>"最多 k 个"</td><td>$\sum x \le k$</td><td class="en">at most k</td></tr>
+              <tr><td>"至少 k 个"</td><td>$\sum x \ge k$</td><td class="en">at least k</td></tr>
+              <tr><td>"建了才能用"</td><td>$x \le y$</td><td class="en">only if built: $y = 0$ forces $x = 0$</td></tr>
+              <tr><td>补充："A、B 最多选一个"</td><td>$x_A + x_B \le 1$</td><td class="en">not both</td></tr>
+              <tr><td>补充："选 A 就必须选 B"</td><td>$x_A \le x_B$</td><td class="en">same idea as "only if built"</td></tr>
+            </table></div>
+            <div class="callout tip"><p>📌 <b>线性松弛</b> (linear relaxation): drop the integer rule. For a max problem it gives an <b>upper bound</b> (上界); for a min problem, a <b>lower bound</b> (下界). 不能直接四舍五入 · never just round its answer.</p></div>
+          </section>
+
+          <section class="n-sec" data-toc="② 方法">
+            <h3><span class="n-badge">②</span>方法 <span class="en">Four steps</span></h3>
+            <ol class="n-steps">
+              <li><b>设变量，写清含义</b><span class="en">Define the variables and say exactly what each one means.</span></li>
+              <li><b>写目标函数 $\min / \max \sum c\,x$</b><span class="en">The total cost or profit: coefficient × variable.</span></li>
+              <li><b>写约束：一句话一组</b><span class="en">One group of constraints for each sentence of the problem.</span></li>
+              <li><b>写取值范围 $x \in \{0, 1\}$</b><span class="en">The range of the variables.</span></li>
+            </ol>
+            <div class="callout warn">
+              <p><b>丢分点 Where points are lost</b></p>
+              <ul>
+                <li>✗ 没写变量含义 · variables without meanings</li>
+                <li>✗ 忘了 $x \in \{0,1\}$ · forgetting the range</li>
+                <li>✗ "恰好"写成 $\le$ · "exactly" written as ≤</li>
+              </ul>
+            </div>
+          </section>
+
+          <section class="n-sec" data-toc="③ 例题">
+            <h3><span class="n-badge">③</span>例题 <span class="en">课件例 18 + 作业 第4章 第4题</span></h3>
+
+            <h4>例题①：装修任务分配（课件例 18） <span class="en">The renovation problem</span></h4>
+            <p>四家公司装修五个门店，每家公司最多两个门店，总费用最少。Prices:</p>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th>公司 \ 门店</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+              <tr><th>A</th><td>15</td><td>13.8</td><td class="hl">12.5</td><td>11</td><td>14.3</td></tr>
+              <tr><th>B</th><td>14.5</td><td>14</td><td>13.2</td><td class="hl">10.5</td><td>15</td></tr>
+              <tr><th>C</th><td class="hl">13.8</td><td class="hl">13</td><td>12.8</td><td>11.3</td><td>14.6</td></tr>
+              <tr><th>D</th><td>14.7</td><td>13.6</td><td>13</td><td>11.6</td><td class="hl">14</td></tr>
+            </table></div>
+            <ol class="n-steps">
+              <li><b>变量</b>: $x_{ij} = 1$ if company $i$ renovates store $j$, otherwise $0$ ($i = A, B, C, D$; $j = 1, \dots, 5$). 20 switches, one per cell.</li>
+              <li><b>目标</b>: $\min\ z = \sum_{i} \sum_{j=1}^{5} c_{ij}\, x_{ij}$</li>
+              <li><b>约束</b>: each store exactly one company (columns): $\sum_{i} x_{ij} = 1,\ j = 1, \dots, 5$.<br>Each company at most two stores (rows): $\sum_{j=1}^{5} x_{ij} \le 2,\ i = A, B, C, D$.</li>
+              <li><b>范围</b>: $x_{ij} \in \{0, 1\}$</li>
+            </ol>
+            <p>The cheapest price in each column (green) gives C→1, C→2, A→3, B→4, D→5. Company C gets 2 stores, which is allowed, so this plan is optimal.</p>
+            <div class="callout answer"><p>$z^* = 13.8 + 13 + 12.5 + 10.5 + 14 = $ <b>63.8</b></p></div>
+            <p class="tbl-note">If the column minimums gave one company 3 stores, this shortcut would break, and you would need to adjust.</p>
+
+            <h4>例题②：作业 第4章 第4题（供应站） <span class="en">Supply stations</span></h4>
+            <p>5 个网点中选位置建供应站；只覆盖 7 公里内的网点，每站最多供应 3 个网点。最少建几个站？</p>
+            <div class="tbl-wrap"><table class="tbl tnum">
+              <tr><th>距离 $d_{ij}$ (km)</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+              <tr><th>1 (5.68, 9.97)</th><td>0</td><td class="dim">8.8</td><td class="hl">5.2</td><td class="dim">7.7</td><td class="dim">11.4</td></tr>
+              <tr><th>2 (9.85, 17.66)</th><td class="dim">8.8</td><td>0</td><td class="dim">11.5</td><td class="hl">6.7</td><td class="hl">6.1</td></tr>
+              <tr><th>3 (9.18, 6.15)</th><td class="hl">5.2</td><td class="dim">11.5</td><td>0</td><td class="hl">6.9</td><td class="dim">11.4</td></tr>
+              <tr><th>4 (13.14, 11.86)</th><td class="dim">7.7</td><td class="hl">6.7</td><td class="hl">6.9</td><td>0</td><td class="hl">4.4</td></tr>
+              <tr><th>5 (15.55, 15.59)</th><td class="dim">11.4</td><td class="hl">6.1</td><td class="dim">11.4</td><td class="hl">4.4</td><td>0</td></tr>
+            </table></div>
+            <p class="tbl-note">Green = within 7 km. Grey = too far.</p>
+            <ol class="n-steps">
+              <li><b>变量</b>: $y_j = 1$ if we build a station at point $j$; $x_{ij} = 1$ if point $i$ is supplied by station $j$.</li>
+              <li><b>目标</b>: $\min\ z = \sum_{j=1}^{5} y_j$</li>
+              <li><b>约束</b>:
+                <ul>
+                  <li>$\sum_{j} x_{ij} = 1$ for every point $i$: 每点恰好一个站</li>
+                  <li>$x_{ij} \le y_j$: 建了才能用</li>
+                  <li>$x_{ij} = 0$ if $d_{ij} \gt 7$: 只覆盖 7 公里内</li>
+                  <li>$\sum_{i} x_{ij} \le 3\, y_j$ for every $j$: 每站最多 3 个</li>
+                </ul>
+              </li>
+              <li><b>范围</b>: $x_{ij},\ y_j \in \{0, 1\}$</li>
+            </ol>
+            <p><b>Solving it.</b> One station can serve at most 3 points, but there are 5 points, so we need at least 2. Two stations at points 1 and 4 work: station 1 → points 1, 3 (5.2 km); station 4 → points 2, 4, 5 (6.7 km, 4.4 km).</p>
+            <div class="callout answer"><p><b>答案</b>：最少 <b>2</b> 个站，例如 站 1 → 点 1, 3；站 4 → 点 2, 4, 5.</p></div>
+            <p class="tbl-note">The number 2 is the unique minimum, but the placement isn't: for example, stations at points 1 and 2 also work. Any correct plan with 2 stations is fine.</p>
+          </section>
+
+          <section class="n-sec" data-toc="④ 练习">
+            <h3><span class="n-badge">④</span>练习题 <span class="en">Practice (original problem)</span></h3>
+            <div class="practice-q">
+              <p>某公司有 5 个投资项目，预算 20（万元）。 A company has 5 projects and a budget of 20:</p>
+              <div class="tbl-wrap"><table class="tbl tnum">
+                <tr><th>项目</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+                <tr><th>费用 cost</th><td>8</td><td>6</td><td>5</td><td>4</td><td>7</td></tr>
+                <tr><th>利润 profit</th><td>12</td><td>9</td><td>8</td><td>5</td><td>10</td></tr>
+              </table></div>
+              <ul>
+                <li>项目 1 和项目 2 最多选一个 · at most one of projects 1 and 2</li>
+                <li>如果选项目 3，就必须选项目 4 · if project 3 is chosen, project 4 must be chosen too</li>
+                <li>至少选 2 个项目 · choose at least 2 projects</li>
+              </ul>
+              <p>(1) 建立 0-1 规划模型，使总利润最大 · Build the model (maximize profit). (2) 求最优方案 · Find the best plan.</p>
+            </div>
+            <details class="solution">
+              <summary>查看答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                <h4>(1) 模型</h4>
+                <p><b>变量</b>: $x_j = 1$ if project $j$ is chosen, otherwise $0$ ($j = 1, \dots, 5$).</p>
+                $$\begin{aligned}\max\ \ & z = 12x_1 + 9x_2 + 8x_3 + 5x_4 + 10x_5\\ \text{s.t.}\ \ & 8x_1 + 6x_2 + 5x_3 + 4x_4 + 7x_5 \le 20 && \text{预算}\\ & x_1 + x_2 \le 1 && \text{最多选一个}\\ & x_3 \le x_4 && \text{选 3 必选 4}\\ & x_1 + x_2 + x_3 + x_4 + x_5 \ge 2 && \text{至少 2 个}\\ & x_j \in \{0, 1\},\ j = 1, \dots, 5\end{aligned}$$
+                <h4>(2) 求解</h4>
+                <p>Try the strongest combinations within the budget:</p>
+                <div class="tbl-wrap"><table class="tbl tnum">
+                  <tr><th>方案</th><th>费用</th><th>利润</th><th></th></tr>
+                  <tr><td>{1, 4, 5}</td><td>19</td><td class="hl">27</td><td class="ok">✓ 最优</td></tr>
+                  <tr><td>{1, 3, 4}</td><td>17</td><td>25</td><td></td></tr>
+                  <tr><td>{2, 4, 5}</td><td>17</td><td>24</td><td></td></tr>
+                  <tr><td>{1, 3, 4, 5}</td><td>24</td><td>35</td><td class="no">✗ 超预算</td></tr>
+                  <tr><td>{1, 3, 5}</td><td>20</td><td>30</td><td class="no">✗ 选 3 没选 4</td></tr>
+                  <tr><td>{1, 2, 5}</td><td>21</td><td>31</td><td class="no">✗ 超预算，且 1、2 都选了</td></tr>
+                </table></div>
+                <div class="callout answer"><p><b>答案</b>：选项目 1、4、5，$x = (1, 0, 0, 1, 1)$，费用 19，最大利润 <b>27</b>.</p></div>
+              </div>
+            </details>
+          </section>
+
+          <section class="n-sec" data-toc="⑤ 本章作业">
+            <h3><span class="n-badge">⑤</span>第4章其他作业 <span class="en">More homework from chapter 4</span></h3>
+            <p class="tbl-note">第4题（供应站）就是上面的例题②。下面是第 1–3 题。 Q4 is example ② above.</p>
+
+            <h4>第1题 旅行商问题建模 <span class="en">TSP model</span></h4>
+            <div class="practice-q">
+              <p>从城市 $v_1$ 出发，遍访 $v_2, v_3, \dots, v_n$ 各一次，最后返回 $v_1$。已知 $v_i$ 到 $v_j$ 的距离为 $w_{ij}$，如何安排旅程顺序使总路线最短？请设置决策变量，写出整数规划模型。</p>
+            </div>
+            <details class="solution">
+              <summary>查看解答 <span class="en">Show solution</span></summary>
+              <div class="solution-body">
+                <ol class="n-steps">
+                  <li><b>变量</b>: $x_{ij} = 1$ if the route goes directly from $v_i$ to $v_j$, otherwise $0$ ($i \ne j$).</li>
+                  <li><b>目标</b>: total length $\ \min\ z = \sum_{i=1}^{n} \sum_{j \ne i} w_{ij}\, x_{ij}$</li>
+                  <li><b>约束</b>: every city is left once and entered once (每城一出一进):
+                    $$\sum_{j \ne i} x_{ij} = 1\ \ (i = 1, \dots, n),\qquad \sum_{i \ne j} x_{ij} = 1\ \ (j = 1, \dots, n)$$
+                    and no small separate loops (消除子环):
+                    $$\sum_{i \in S}\sum_{j \in S,\, j \ne i} x_{ij} \le |S| - 1,\qquad S \subset \{v_1, \dots, v_n\},\ 2 \le |S| \le n - 1$$
+                  </li>
+                  <li><b>范围</b>: $x_{ij} \in \{0, 1\}$</li>
+                </ol>
+                <div class="callout warn"><p><b>为什么要消除子环？</b> With only the in/out equations, $v_1 \to v_2 \to v_1$ plus $v_3 \to v_4 \to v_3$ would be allowed: every city has one "in" and one "out", but it isn't one tour. Inside any group $S$, at most $|S| - 1$ arcs may be chosen, so no group can close its own loop.</p></div>
+                <p class="tbl-note">Another common way (MTZ): add $u_i - u_j + n\,x_{ij} \le n - 1$ for $2 \le i \ne j \le n$, with $1 \le u_i \le n - 1$. Here $u_i$ is the visiting order of city $i$.</p>
+              </div>
+            </details>
+
+            <h4>第2题 分支定界法 <span class="en">Branch and bound</span></h4>
+            <div class="practice-q">
+              $$\begin{aligned}\max\ \ & z = -x_1 - 5x_2\\ \text{s.t.}\ \ & x_1 - x_2 \ge -2\\ & 5x_1 + 6x_2 \le 30\\ & x_1 \le 4\\ & x_1, x_2 \ge 0 \text{ 且为整数}\end{aligned}$$
+            </div>
+            <details class="solution">
+              <summary>查看解答 <span class="en">Show solution</span></summary>
+              <div class="solution-body">
+                <div class="callout warn">
+                  <p><b>⚠️ 先看题</b>: as printed, we maximize $-x_1 - 5x_2$, which is largest at $x = (0, 0)$. That point is feasible and already integer, so branch and bound stops at once with $z^* = 0$.</p>
+                  <p>The problem is most likely meant as $\min\ z = -x_1 - 5x_2$, which is the same as $\max\ x_1 + 5x_2$. Below is the full solution for that version. Ask your teacher which one they mean.</p>
+                </div>
+                <p><b>方法</b>: solve the linear relaxation (线性松弛, drop "integer"). If a variable is fractional, split into two branches, e.g. $x_1 \le 1$ and $x_1 \ge 2$. For a max problem, each LP value is an <b>upper bound</b> (上界) for its branch. The best integer solution so far is the <b>lower bound</b> (下界). Cut a branch if it is infeasible, gives an integer solution, or its bound can't beat the best integer solution.</p>
+                <p>Solve $\max\ x_1 + 5x_2$. Each subproblem has 2 variables, so you can solve it with a picture (图解法). The root optimum is where $x_2 = x_1 + 2$ meets $5x_1 + 6x_2 = 30$.</p>
+                <div class="tbl-wrap"><table class="tbl">
+                  <tr><th>子问题</th><th>加的约束</th><th>松弛最优解</th><th>$x_1 + 5x_2$</th><th>处理</th></tr>
+                  <tr><td>P0</td><td>—</td><td>$(\tfrac{18}{11}, \tfrac{40}{11})$</td><td>$\tfrac{218}{11} \approx 19.82$</td><td>$x_1$ 非整数 → 分支 $x_1 \le 1$ / $x_1 \ge 2$</td></tr>
+                  <tr><td>P1</td><td>$x_1 \le 1$</td><td>$(1, 3)$</td><td>16</td><td class="ok">整数解，当前最好 = 16</td></tr>
+                  <tr><td>P2</td><td>$x_1 \ge 2$</td><td>$(2, \tfrac{10}{3})$</td><td>$\tfrac{56}{3} \approx 18.67$</td><td>$18.67 \gt 16$ → 分支 $x_2 \le 3$ / $x_2 \ge 4$</td></tr>
+                  <tr><td>P3</td><td>$x_1 \ge 2,\ x_2 \ge 4$</td><td>无可行解</td><td>—</td><td class="no">剪掉 (infeasible)</td></tr>
+                  <tr><td>P4</td><td>$x_1 \ge 2,\ x_2 \le 3$</td><td>$(\tfrac{12}{5}, 3)$</td><td>$17.4$</td><td>$17.4 \gt 16$ → 分支 $x_1 \le 2$ / $x_1 \ge 3$</td></tr>
+                  <tr><td>P5</td><td>$x_1 = 2,\ x_2 \le 3$</td><td>$(2, 3)$</td><td>17</td><td class="ok">整数解，更好 → 当前最好 = 17</td></tr>
+                  <tr><td>P6</td><td>$x_1 \ge 3,\ x_2 \le 3$</td><td>$(3, \tfrac52)$</td><td>$15.5$</td><td class="no">$15.5 \lt 17$ → 剪掉</td></tr>
+                </table></div>
+                <p>No branch is left that could beat 17, so we stop.</p>
+                <div class="callout answer"><p>$x^* = (2,\ 3)$；按 $\min\ z = -x_1 - 5x_2$：$z^* = -17$（即 $\max\ x_1 + 5x_2 = 17$）。</p></div>
+              </div>
+            </details>
+
+            <h4>第3题 割平面法 <span class="en">Cutting planes</span></h4>
+            <div class="practice-q"><p>简述割平面法的基本原理，并用割平面法求解第2题的整数规划问题。</p></div>
+            <details class="solution">
+              <summary>查看解答 <span class="en">Show solution</span></summary>
+              <div class="solution-body">
+                <p><b>原理</b>：先解线性松弛。若最优解不是整数，就加一个新的线性约束（割平面）：它切掉当前的小数最优解，但不切掉任何整数可行解。重新求解，重复，直到最优解是整数. A cut removes the fractional corner but keeps every integer point.</p>
+                <p><b>Gomory 割</b>: take a row of the optimal simplex table with a fractional $b_i$: $x_{B_i} + \sum_j a_{ij} x_j = b_i$. With $f(a) = a - \lfloor a \rfloor$ (the fractional part, always $\ge 0$), the cut is</p>
+                $$\sum_j f(a_{ij})\, x_j \ \ge\ f(b_i)$$
+                <p><b>求解</b> (the same $\max\ x_1 + 5x_2$ version as Q2). Standard form: $-x_1 + x_2 + s_1 = 2$, $\ 5x_1 + 6x_2 + s_2 = 30$, $\ x_1 + s_3 = 4$.</p>
+                <p><b>第1轮</b>: the LP optimum $(\tfrac{18}{11}, \tfrac{40}{11})$ has non-basic $s_1, s_2$. Its table rows are:</p>
+                $$x_1 - \tfrac{6}{11}s_1 + \tfrac{1}{11}s_2 = \tfrac{18}{11},\qquad x_2 + \tfrac{5}{11}s_1 + \tfrac{1}{11}s_2 = \tfrac{40}{11}$$
+                <p>From the $x_2$ row: $\tfrac{5}{11}s_1 + \tfrac{1}{11}s_2 \ge \tfrac{7}{11}$, i.e. $5s_1 + s_2 \ge 7$. Substitute $s_1 = 2 + x_1 - x_2$ and $s_2 = 30 - 5x_1 - 6x_2$:</p>
+                $$40 - 11x_2 \ge 7 \ \Longrightarrow\ \boxed{x_2 \le 3}$$
+                <p><b>第2轮</b>: the new LP optimum is $(\tfrac{12}{5}, 3)$ with $z = 17.4$. With $s_4$ the slack of $x_2 \le 3$, the $x_1$ row is $x_1 + \tfrac15 s_2 - \tfrac65 s_4 = \tfrac{12}{5}$. Fractional parts: $\tfrac15$, $f(-\tfrac65) = \tfrac45$, $\tfrac25$:</p>
+                $$\tfrac15 s_2 + \tfrac45 s_4 \ge \tfrac25 \ \Longrightarrow\ s_2 + 4s_4 \ge 2 \ \Longrightarrow\ \boxed{x_1 + 2x_2 \le 8}$$
+                <p><b>第3轮</b>: the new LP optimum is $(2, 3)$ with $z = 17$. It is integer → stop.</p>
+                <div class="callout answer"><p>$x^* = (2,\ 3)$，$z^* = -17$（$\max\ x_1 + 5x_2 = 17$），和分支定界法结果一致 ✓</p></div>
+                <p class="tbl-note">Check: both cuts keep every integer feasible point, e.g. $(1,3)$ and $(2,3)$, and only remove fractional corners.</p>
+              </div>
+            </details>
+          </section>
+        </article>
+
+        <!-- ===================================================== 06 GA + ACO (notes only, no video) -->
+        <article class="notes" data-notes="ch6" hidden>
+          <section class="n-sec" data-toc="① 知识点">
+            <h3><span class="n-badge">①</span>知识点 <span class="en">Genetic and ant colony algorithms</span></h3>
+            <p class="tbl-note">这一章没有视频，只有文字讲解。 This chapter has no video, only these notes.</p>
+
+            <h4>遗传算法 GA <span class="en">Genetic algorithm</span></h4>
+            <p>Keep many candidate answers. Pick the better ones, let them swap parts and sometimes change a little, and repeat. Over the generations, the answers get better.</p>
+            <div class="tbl-wrap"><table class="tbl">
+              <tr><th>概念</th><th>意思</th></tr>
+              <tr><td>个体 / 染色体 / 基因</td><td>one candidate solution / its code, e.g. <code>01101</code> / one bit of the code</td></tr>
+              <tr><td>种群</td><td>a group of candidate solutions</td></tr>
+              <tr><td>适应度 $F$</td><td>a number saying how good a solution is</td></tr>
+            </table></div>
+            <p><b>五个基本要素</b>：① 参数编码 ② 初始群体的设定 ③ 适应度函数设计 ④ 遗传操作设计（选择、交叉、变异） ⑤ 控制参数设定（最大代数、交叉概率、变异概率）。</p>
+            <p><b>三种遗传操作</b>：</p>
+            <ul>
+              <li><b>选择</b>: fitter individuals are more likely to be picked. Roulette wheel (轮盘赌): $p_i = F_i / \sum_j F_j$.</li>
+              <li><b>交叉</b>: two codes swap a part and make new individuals.</li>
+              <li><b>变异</b>: flip a random bit. This keeps variety and helps avoid getting stuck too early.</li>
+            </ul>
+            <p class="tbl-note">流程: 编码和初始化 → 计算适应度 → 选择 → 交叉 → 变异 → 判断是否停止（否则继续）. For a min problem with $f \gt 0$, you can use $F = 1/f$.</p>
+
+            <h4>蚁群算法 ACO <span class="en">Ant colony optimization</span></h4>
+            <p>Ants prefer roads with more pheromone (信息素) and shorter length. Every ant leaves pheromone on its road, and pheromone slowly evaporates (挥发).</p>
+            <p><b>状态转移概率</b>: ant $k$ at city $i$ picks the next city $j$ with probability</p>
+            $$p_{ij}^k(t) = \frac{\tau_{ij}^{\alpha}(t)\,\eta_{ij}^{\beta}(t)}{\sum_{r \in \text{allowed}_k} \tau_{ir}^{\alpha}(t)\,\eta_{ir}^{\beta}(t)}\quad (j \in \text{allowed}_k),\qquad \eta_{ij} = \frac{1}{d_{ij}}$$
+            <p><b>信息素更新</b>:</p>
+            $$\tau_{ij}(t + n) = (1 - \rho)\,\tau_{ij}(t) + \sum_{k=1}^{m} \Delta\tau_{ij}^k(t),\qquad \Delta\tau_{ij}^k = \begin{cases} Q / L_k & \text{蚂蚁 } k \text{ 经过 } (i,j)\\ 0 & \text{否则}\end{cases}$$
+            <p class="tbl-note">$\tau$: pheromone. $\eta$: heuristic (usually $1/d$). $\alpha, \beta$: how much each one matters. $\rho$: evaporation coefficient (挥发系数). $Q$: a constant. $L_k$: length of ant $k$'s whole route.</p>
+            <div class="callout tip"><p>🧮 <b>手算例子</b>: old pheromone 2, $\rho = 0.2$, $Q = 10$, two ants used this road with route lengths 20 and 25: $\ 0.8 \times 2 + \tfrac{10}{20} + \tfrac{10}{25} = 2.5$.</p></div>
+          </section>
+
+          <section class="n-sec" data-toc="② 作业">
+            <h3><span class="n-badge">②</span>第6章作业 <span class="en">Homework, chapter 6</span></h3>
+
+            <h4>第1题 轮盘赌 <span class="en">Roulette wheel share</span></h4>
+            <div class="practice-q"><p>四个个体 A、B、C、D，适应度分别为 34、98、60、45，采用轮盘赌选择，个体 A 的适应度所占份额为（ ）。</p></div>
+            <details class="solution">
+              <summary>查看答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                $$p_A = \frac{34}{34 + 98 + 60 + 45} = \frac{34}{237} \approx 0.1435 = 14.35\%$$
+              </div>
+            </details>
+
+            <h4>第2题 交叉 <span class="en">Crossover</span></h4>
+            <div class="practice-q"><p>两个八位个体 <code>10111010</code> 和 <code>01011001</code> 进行交叉，交叉位置在从右往左第5位，产生的两个新个体分别为（ ）。</p></div>
+            <details class="solution">
+              <summary>查看答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                <p>Cut both parents before the 5th bit from the right, and swap the right parts:</p>
+                <div class="tbl-wrap"><table class="tbl tnum">
+                  <tr><th></th><th>左 3 位</th><th>右 5 位</th></tr>
+                  <tr><th>父代 1</th><td><code>101</code></td><td><code>11010</code></td></tr>
+                  <tr><th>父代 2</th><td><code>010</code></td><td><code>11001</code></td></tr>
+                  <tr><th>子代 1</th><td><code>101</code></td><td class="hl"><code>11001</code></td></tr>
+                  <tr><th>子代 2</th><td><code>010</code></td><td class="hl"><code>11010</code></td></tr>
+                </table></div>
+                <div class="callout answer"><p>新个体：<code>10111001</code> 和 <code>01011010</code></p></div>
+                <p class="tbl-note">Both parents have a 1 in the 5th bit from the right, so you get the same answer whether or not that bit itself is swapped.</p>
+              </div>
+            </details>
+
+            <h4>第3–5题 填空 <span class="en">Fill in the blanks</span></h4>
+            <div class="practice-q">
+              <p>3. 遗传算法的选择操作将使适应度 ____ 的个体有较大的存在机会。</p>
+              <p>4. 遗传算法的遗传操作有 ____、____、____。</p>
+              <p>5. 蚁群算法的缩写是 ____，它模拟了自然界中 ____ 过程而提出，可以解决 ____ 问题。</p>
+            </div>
+            <details class="solution">
+              <summary>查看答案 <span class="en">Show answers</span></summary>
+              <div class="solution-body">
+                <p><b>3.</b> 高（较大） <span class="en">(higher fitness)</span></p>
+                <p><b>4.</b> 选择、交叉、变异 <span class="en">(selection, crossover, mutation)</span></p>
+                <p><b>5.</b> ACO（Ant Colony Optimization）；蚂蚁觅食（寻找蚁穴到食物源的最短路径）；旅行商问题（TSP）等组合优化 / 路径优化问题</p>
+              </div>
+            </details>
+
+            <h4>第6题 哪条路径更容易被选择？ <span class="en">Which path wins?</span></h4>
+            <div class="practice-q"><p>蚂蚁分头沿两条长度不同的路径去食物源，到达食物源时哪条路径会以较高的概率被选择？为什么？</p></div>
+            <details class="solution">
+              <summary>查看参考答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                <p><b>较短的路径</b>。</p>
+                <ul>
+                  <li>Ants on the shorter path finish a round trip faster. In the same time, more ants pass along it, so more pheromone is left there.</li>
+                  <li>Pheromone evaporates on both paths, but the short path gets refilled faster, so its pheromone stays higher.</li>
+                  <li>More pheromone → higher probability of being chosen → even more ants → even more pheromone. This <b>正反馈</b> (positive feedback) makes the colony settle on the shorter path.</li>
+                </ul>
+              </div>
+            </details>
+
+            <h4>第7题 信息素更新公式与挥发系数 <span class="en">Pheromone update and ρ</span></h4>
+            <details class="solution">
+              <summary>查看参考答案 <span class="en">Show answer</span></summary>
+              <div class="solution-body">
+                $$\tau_{ij}(t + n) = (1 - \rho)\,\tau_{ij}(t) + \sum_{k=1}^{m} \Delta\tau_{ij}^k(t),\qquad \Delta\tau_{ij}^k = \begin{cases} Q / L_k & \text{蚂蚁 } k \text{ 经过 } (i,j)\\ 0 & \text{否则}\end{cases}$$
+                <p><b>挥发系数 $\rho$ 的作用</b> ($0 \lt \rho \lt 1$)：让旧的信息素慢慢变少，避免信息素无限累积，让算法"忘掉"旧的、不好的路径。</p>
+                <ul>
+                  <li><b>$\rho$ 太小</b>: old pheromone stays too long. Paths already used keep being chosen, the search loses randomness, and it may get stuck early in a local optimum (过早收敛 / 停滞).</li>
+                  <li><b>$\rho$ 太大</b>: pheromone disappears too fast. Good information is forgotten, the search is almost random, and convergence is slow.</li>
+                </ul>
+                <p>So $\rho$ balances exploring new paths (探索) and using good paths (利用).</p>
+              </div>
+            </details>
+
+            <h4>第8题 遗传算法求解背包问题 <span class="en">Knapsack with a GA</span></h4>
+            <div class="practice-q">
+              <p>背包最大承重 10 公斤，可携带的物品有 3 种，求背包的最大使用价值：</p>
+              <div class="tbl-wrap"><table class="tbl tnum">
+                <tr><th>物品 $i$</th><th>1</th><th>2</th><th>3</th></tr>
+                <tr><th>单位重量 $w_i$ (kg)</th><td>3</td><td>4</td><td>5</td></tr>
+                <tr><th>单位价值 $c_i$</th><td>4</td><td>5</td><td>6</td></tr>
+              </table></div>
+            </div>
+            <details class="solution">
+              <summary>查看解答 <span class="en">Show solution</span></summary>
+              <div class="solution-body">
+                <p><b>模型</b>: "单位重量 / 单位价值" means we can take several of each item. Let $x_i$ be the number of item $i$:</p>
+                $$\max\ z = 4x_1 + 5x_2 + 6x_3\quad \text{s.t. } 3x_1 + 4x_2 + 5x_3 \le 10,\ \ x_i \ge 0 \text{ 且为整数}$$
+                <p><b>GA 设计（五要素）</b>:</p>
+                <ol class="n-steps">
+                  <li><b>编码</b><span class="en">$x_1 \le 3$, $x_2 \le 2$, $x_3 \le 2$, so 2 bits per item: a 6-bit chromosome. Example: <code>10 01 00</code> → $x = (2, 1, 0)$.</span></li>
+                  <li><b>初始群体</b><span class="en">Pick e.g. 4–10 random 6-bit strings.</span></li>
+                  <li><b>适应度</b><span class="en">$F$ = total value if the weight is ≤ 10; overweight individuals are removed (or get $F = 0$), like in the course example.</span></li>
+                  <li><b>遗传操作</b><span class="en">Roulette selection, single-point crossover, bit-flip mutation.</span></li>
+                  <li><b>控制参数</b><span class="en">E.g. 50 generations, crossover probability 0.8, mutation probability 0.05. Keep the best individual found.</span></li>
+                </ol>
+                <div class="tbl-wrap"><table class="tbl tnum">
+                  <tr><th>染色体</th><th>$x$</th><th>重量</th><th>价值 $F$</th><th></th></tr>
+                  <tr><td><code>100100</code></td><td>(2, 1, 0)</td><td>10</td><td class="hl">13</td><td class="ok">✓ 最好</td></tr>
+                  <tr><td><code>000010</code></td><td>(0, 0, 2)</td><td>10</td><td>12</td><td class="ok">✓</td></tr>
+                  <tr><td><code>110000</code></td><td>(3, 0, 0)</td><td>9</td><td>12</td><td class="ok">✓</td></tr>
+                  <tr><td><code>010101</code></td><td>(1, 1, 1)</td><td>12</td><td>—</td><td class="no">✗ 超重，淘汰</td></tr>
+                </table></div>
+                <div class="callout answer"><p>最大使用价值 <b>13</b>：物品 1 带 2 件，物品 2 带 1 件（重量正好 10 kg）。</p></div>
+                <p class="tbl-note">The search space is tiny, so we can check every combination: 13 really is the maximum. A GA is random and only gives a good answer, not a guaranteed best one. If each item can be taken at most once (0-1 背包), the answer is 11 (items 2 and 3, 9 kg).</p>
+              </div>
+            </details>
+          </section>
+        </article>
+
+      </section>
+
+      <aside class="card side" aria-label="Contents">
+        <div class="list-head">
+          <h2>目录<span class="en">Contents</span></h2>
+          <span data-list-count></span>
+        </div>
+        <ol class="playlist" data-playlist></ol>
+        <p class="tip">小提示：可以调速度（⋮ → 播放速度），也可以全屏看。<br><span class="en">Tip: use ⋮ for playback speed, or go full screen.</span></p>
+      </aside>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">祝考试顺利！<span class="en">Good luck on the exam.</span></div>
+  </footer>
+
+  <script src="katex/katex.min.js"></script>
+  <script src="katex/auto-render.min.js"></script>
+  <script>
+    // One entry per exam topic, in order. No `file` yet = shown as "制作中".
+    const VIDEOS = [
+      {
+        id: "kkt",
+        zh: "KKT 条件",
+        en: "Karush–Kuhn–Tucker conditions",
+        file: "videos/01-kkt.mp4",
+        poster: "videos/01-kkt.jpg",
+        duration: "7:42",
+        desc: "什么是 KKT 条件，考试怎么一步一步做。例题：作业 第2章 第1题。",
+        descEn: "What the KKT conditions say, the exam steps, and a worked homework problem.",
+      },
+      {
+        id: "standard-form",
+        zh: "线性规划标准型",
+        en: "LP standard form, Big-M & two-phase",
+        file: "videos/02-lp-standard-form.mp4",
+        poster: "videos/02-lp-standard-form.jpg",
+        duration: "6:13",
+        desc: "化标准型的四条规则，人工变量，大 M 法和两阶段法。例题：作业 第3章 第1、3题。",
+        descEn: "The four rules for standard form, artificial variables, the Big-M and two-phase methods.",
+      },
+      {
+        id: "simplex",
+        zh: "单纯形法",
+        en: "The simplex method",
+        file: "videos/03-simplex.mp4",
+        poster: "videos/03-simplex.jpg",
+        duration: "5:44",
+        desc: "最优解在顶点上，看懂单纯形表，入基和出基怎么选。例题：课件例题 + 作业 第3章 第2题（大 M 法）。",
+        descEn: "Why the optimum sits at a corner, how to read the table, and how to pick the entering and leaving variables.",
+      },
+      {
+        id: "max-flow",
+        zh: "最大流与最小割",
+        en: "Max flow & min cut",
+        file: "videos/04-max-flow.mp4",
+        poster: "videos/04-max-flow.jpg",
+        duration: "5:13",
+        desc: "容量网络、增广路径和瓶颈、反向弧、最大流最小割定理。例题：作业 第5章 第2题（输油管道）。",
+        descEn: "Capacity networks, augmenting paths, reverse arcs, and the max-flow min-cut theorem, with the oil-pipeline homework.",
+      },
+      {
+        id: "integer-01",
+        zh: "0-1 整数规划建模",
+        en: "0-1 integer programming models",
+        file: "videos/05-integer-01.mp4",
+        poster: "videos/05-integer-01.jpg",
+        duration: "4:53",
+        desc: "0-1 变量就是开关，文字怎么翻译成约束，建模四步。例题：课件例 18 装修分配 + 作业 第4章 第4题（供应站）。",
+        descEn: "0-1 variables as switches, turning words into constraints, and the four modeling steps, with two worked models.",
+      },
+      {
+        id: "ch6",
+        zh: "遗传算法与蚁群算法",
+        en: "Genetic & ant colony algorithms",
+        notesOnly: true, // no video: shows the study notes only
+        desc: "这一章没有视频，只有文字讲解：遗传算法五要素、轮盘赌、交叉，蚁群算法公式，作业 第6章 全部 8 题。",
+        descEn: "No video for this chapter. Written notes plus all 8 homework questions from chapter 6.",
+      },
+    ];
+
+    (function () {
+      const $ = (sel) => document.querySelector(sel);
+      const video = $("[data-video]");
+      const list = $("[data-playlist]");
+      const nextBtn = $("[data-next]");
+      const ready = VIDEOS.filter((v) => v.file || v.notesOnly); // clickable entries
+      const videoCount = VIDEOS.filter((v) => v.file).length;
+      const videoTotal = VIDEOS.filter((v) => !v.notesOnly).length;
+      const pad = (i) => String(i + 1).padStart(2, "0");
+      const esc = (s) =>
+        String(s == null ? "" : s).replace(/[&<>"']/g, (c) =>
+          ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+        );
+
+      $("[data-count]").innerHTML =
+        `已上线 <b>${videoCount}</b> / ${videoTotal} <span class="en">videos ready</span>`;
+      $("[data-list-count]").textContent = `${videoCount} / ${videoTotal}`;
+
+      list.innerHTML = VIDEOS.map((v, i) => {
+        const text = `<span><span class="item-zh">${esc(v.zh)}</span><span class="item-en">${esc(v.en)}</span></span>`;
+        const meta = v.notesOnly ? '<span class="badge notes">讲解</span>' : esc(v.duration || "");
+        return v.file || v.notesOnly
+          ? `<li><button type="button" class="item" data-id="${esc(v.id)}">
+               <span class="num">${pad(i)}</span>${text}<span class="item-meta">${meta}</span>
+             </button></li>`
+          : `<li><div class="item soon" aria-disabled="true">
+               <span class="num">${pad(i)}</span>${text}<span class="badge">制作中</span>
+             </div></li>`;
+      }).join("");
+
+      function show(id, { play = false } = {}) {
+        const index = VIDEOS.findIndex((v) => v.id === id && (v.file || v.notesOnly));
+        const v = VIDEOS[index];
+        if (!v) return;
+
+        if (v.notesOnly) {
+          // No video: stop playback and show only the title + notes.
+          video.pause();
+          video.removeAttribute("src");
+          video.removeAttribute("poster");
+          video.load();
+          video.hidden = true;
+        } else {
+          video.hidden = false;
+          if (video.getAttribute("src") !== v.file) {
+            video.setAttribute("src", v.file);
+            if (v.poster) video.setAttribute("poster", v.poster);
+            else video.removeAttribute("poster");
+            video.load();
+          }
+          if (play) video.play().catch(() => {});
+        }
+
+        $("[data-now-num]").textContent = `#${pad(index)}`;
+        $("[data-now-title]").textContent = v.zh;
+        $("[data-now-en]").textContent = v.en;
+        $("[data-now-desc]").textContent = v.desc || "";
+        $("[data-now-desc-en]").textContent = v.descEn || "";
+        $("[data-download]").hidden = !v.file;
+        if (v.file) $("[data-download]").href = v.file;
+        document.title = `${pad(index)} ${v.zh} · 计算机建模期末复习`;
+
+        list.querySelectorAll(".item[data-id]").forEach((b) =>
+          b.setAttribute("aria-current", String(b.dataset.id === v.id))
+        );
+
+        const next = ready[ready.indexOf(v) + 1];
+        nextBtn.hidden = !next;
+        nextBtn.dataset.id = next ? next.id : "";
+
+        showNotes(v.id);
+
+        if (location.hash.slice(1) !== v.id) history.replaceState(null, "", `#${v.id}`);
+      }
+
+      // ---- study notes under the player ----
+      const notesCard = $(".notes-card");
+      const toc = $("[data-notes-toc]");
+
+      // Render every $...$ / $$...$$ once (works offline: KaTeX is in katex/).
+      if (notesCard && window.renderMathInElement) {
+        renderMathInElement(notesCard, {
+          delimiters: [
+            { left: "$$", right: "$$", display: true },
+            { left: "$", right: "$", display: false },
+          ],
+          throwOnError: false,
+        });
+      }
+
+      function showNotes(id) {
+        if (!notesCard) return;
+        let current = null;
+        notesCard.querySelectorAll("[data-notes]").forEach((n) => {
+          n.hidden = n.dataset.notes !== id;
+          if (!n.hidden) current = n;
+        });
+        notesCard.hidden = !current;
+        if (!current) return;
+        // Section buttons (① 知识点 ...). Buttons, not #links, because the
+        // URL hash already picks the video.
+        const secs = [...current.querySelectorAll(".n-sec[data-toc]")];
+        toc.innerHTML = secs
+          .map((s, i) => `<button type="button" data-sec="${i}">${esc(s.dataset.toc)}</button>`)
+          .join("");
+        toc.onclick = (e) => {
+          const b = e.target.closest("[data-sec]");
+          if (b) secs[+b.dataset.sec].scrollIntoView({ behavior: "smooth", block: "start" });
+        };
+      }
+
+      list.addEventListener("click", (e) => {
+        const btn = e.target.closest(".item[data-id]");
+        if (!btn) return;
+        show(btn.dataset.id, { play: true });
+        if (window.matchMedia("(max-width: 900px)").matches) {
+          $(".player").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+      nextBtn.addEventListener("click", () => show(nextBtn.dataset.id, { play: true }));
+
+      // When a video ends, line up the next video (it doesn't start by itself).
+      video.addEventListener("ended", () => {
+        const all = VIDEOS.filter((v) => v.file);
+        const cur = all.findIndex((v) => v.file === video.getAttribute("src"));
+        if (cur !== -1 && all[cur + 1]) show(all[cur + 1].id);
+      });
+
+      // Links like index.html#simplex open that video directly.
+      window.addEventListener("hashchange", () => show(location.hash.slice(1)));
+      const fromHash = location.hash.slice(1);
+      show(ready.some((v) => v.id === fromHash) ? fromHash : ready[0] && ready[0].id);
+    })();
+  </script>
+</body>
+</html>
