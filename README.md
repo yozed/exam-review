@@ -1,9 +1,9 @@
 # 计算机建模 · 期末复习视频
 
-Final exam review for 计算机建模 (computer modeling): 5 narrated videos with subtitles, plus written study notes, practice problems and worked homework solutions.
+计算机建模期末复习：8 个讲解视频（带字幕），10 份文字讲解，每份都有练习题；习题作业.pdf 的每一道题都有解答。
 
-Open `index.html`, or visit the GitHub Pages site.
+打开 `index.html`，或者访问 GitHub Pages 网站。
 
-Topics: KKT 条件 · 线性规划标准型 · 单纯形法 · 最大流与最小割 · 0-1 整数规划建模 · 遗传算法与蚁群算法 (notes only)
+内容：KKT 条件 · 线性规划标准型 · 单纯形法 · 最大流与最小割 · 0-1 整数规划建模 · 旅行商问题建模 · 分支定界与割平面法 · 邻接矩阵与关联矩阵（文字讲解）· 遗传算法与蚁群算法（文字讲解）· DFP 拟牛顿法
 
-Plain HTML, no build step. Math is rendered with a local copy of [KaTeX](https://katex.org) (MIT license, see `katex/LICENSE`).
+纯 HTML 网页，不需要构建。公式用本地的 [KaTeX](https://katex.org) 显示（MIT 许可证，见 `katex/LICENSE`）。
