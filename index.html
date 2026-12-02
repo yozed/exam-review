@@ -1567,12 +1567,42 @@
         descEn: "0-1 variables as switches, turning words into constraints, and the four modeling steps, with two worked models.",
       },
       {
+        id: "tsp",
+        zh: "旅行商问题建模",
+        en: "第4章 · 一出一进、消除子环",
+        file: "videos/06-tsp.mp4",
+        poster: "videos/06-tsp.jpg",
+        duration: "3:40",
+        desc: "什么是旅行商问题，为什么难，模型的五个部分，为什么要消除子环。例题：作业 第4章 第1题。",
+        descEn: "",
+      },
+      {
+        id: "branch-bound",
+        zh: "分支定界与割平面法",
+        en: "第4章 · 线性松弛、分支、剪枝、割平面",
+        file: "videos/07-branch-and-bound.mp4",
+        poster: "videos/07-branch-and-bound.jpg",
+        duration: "5:32",
+        desc: "线性松弛给出界，分支定界法和割平面法怎么做。例题：作业 第4章 第2、3题。",
+        descEn: "",
+      },
+      {
         id: "ch6",
         zh: "遗传算法与蚁群算法",
         en: "Genetic & ant colony algorithms",
         notesOnly: true, // no video: shows the study notes only
         desc: "这一章没有视频，只有文字讲解：遗传算法五要素、轮盘赌、交叉，蚁群算法公式，作业 第6章 全部 8 题。",
         descEn: "No video for this chapter. Written notes plus all 8 homework questions from chapter 6.",
+      },
+      {
+        id: "dfp",
+        zh: "DFP 拟牛顿法",
+        en: "第2章 · 拟牛顿条件、DFP 公式（中文配音）",
+        file: "videos/10-dfp.mp4",
+        poster: "videos/10-dfp.jpg",
+        duration: "4:08",
+        desc: "为什么需要拟牛顿法，DFP 的五个步骤。例题：作业 第2章 第6题。",
+        descEn: "",
       },
     ];
 
@@ -1646,7 +1676,7 @@
         nextBtn.hidden = !next;
         nextBtn.dataset.id = next ? next.id : "";
 
-        showNotes(v.id);
+        showNotes(v.notes || v.id); // `notes` lets a video reuse another chapter's notes
 
         if (location.hash.slice(1) !== v.id) history.replaceState(null, "", `#${v.id}`);
       }
